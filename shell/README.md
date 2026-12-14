@@ -80,8 +80,8 @@ service worker(오프라인 성경)는 그 주소에 묶여 있다.** 첫 릴리
 
 ## 플러그인
 
-gyo 플러그인은 `web/package.json`의 의존성이다: npm에서 받는 `@gyo-community/http`, `device-info`,
-`app-launcher`, 그리고 아직 npm에 없어서 `web/vendor/audio/`에 둔 `@gyo-community/audio`.
+gyo 플러그인은 npm에서 받고 `web/package.json`의 의존성이다: `@gyo-community/http`, `device-info`,
+`app-launcher`, `audio`.
 플러그인의 `android/`는 Gradle 라이브러리 모듈이라서, `gyo run`·`gyo build`·`gyo install`은 그
 모듈을 앱 빌드에 포함하고 등록 코드를 만든다. 플러그인을 추가한 뒤에는 셸을 다시 빌드해야 한다.
 

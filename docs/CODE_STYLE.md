@@ -10,7 +10,7 @@ The tools enforce the style, as configured in `web/` and run by `npm run check -
   - `verbatimModuleSyntax`: what is only a type is imported as one — `import type { … }`, or `type X` inside the braces.
   - `erasableSyntaxOnly`: no `enum`, no `namespace`, no constructor parameter property. A set of names is a union of string literals (`type ThemeMode = 'light' | 'dark' | 'system'`); a class declares its fields and assigns them in its constructor.
 - **ESLint** (`eslint.config.js`): the recommended rules of `@eslint/js`, of `typescript-eslint` (the ones that need no type information) and of `eslint-plugin-react-hooks`. Errors include `@typescript-eslint/no-explicit-any`, unused variables, `@typescript-eslint/ban-ts-comment` (`@ts-ignore` and `@ts-nocheck`), and the rules of hooks. `react-hooks/exhaustive-deps` and `react-refresh/only-export-components` are warnings; the latter is off in `src/components/ui/`, where a variant is exported next to its component.
-- **Prettier** (`.prettierrc.json`): semicolons, single quotes, trailing commas, a width of 100, 2 spaces, LF — over everything in `web/` but `dist`, `coverage`, `vendor`, `package-lock.json`, `test/fixtures`, `public/data` and what Changesets writes (`.changeset/*.md`, `CHANGELOG.md`).
+- **Prettier** (`.prettierrc.json`): semicolons, single quotes, trailing commas, a width of 100, 2 spaces, LF — over everything in `web/` but `dist`, `coverage`, `package-lock.json`, `test/fixtures`, `public/data` and what Changesets writes (`.changeset/*.md`, `CHANGELOG.md`).
 
 Nothing else is configured: there is no import order, no naming rule and no rule about the layout of a file.
 

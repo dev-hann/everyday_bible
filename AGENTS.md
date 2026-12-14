@@ -24,7 +24,6 @@ The app is the web app (`web/`) shown by its Android shell (`shell/`). Until 202
 - `web/vite.config.ts` — the service worker that keeps the app and the Bible for a launch with no network
 - `web/wrangler.jsonc` — how the web app is deployed (`web/README.md`, 배포)
 - `web/.changeset/` — the changesets of the web app: a change to what ships under `web/` is committed with one, in Korean. `deploy-web.yml` raises `version` of `web/package.json` from them and writes `web/CHANGELOG.md`; neither is done by hand
-- `web/vendor/audio/` — `@gyo-community/audio` as it was packed from the gyo repository, until it is on npm
 - `shell/` — the gyo WebView shell; its `lib/` is a symlink to `../web`; `shell/gyo.config.json` holds its profiles, package name, version and icon. See `shell/README.md`
 - `.github/workflows/` — `deploy-web.yml` (the web app to Cloudflare), `build-shell.yml` (the signed APK; a Release on a `v*` tag, with the notes of that tag's section of `RELEASE_NOTES.md`)
 - `web/test/fixtures/qt/` — the Quiet Time API's answers, as it sent them
@@ -104,7 +103,6 @@ Pushing a `v*` tag publishes the Release that every user of the app is offered. 
 - Raw colour values outside `web/src/index.css` for anything new
 - Reformatting `web/public/data/bible.json` or anything under `web/test/fixtures/` (both are in `web/.prettierignore`)
 - Committing a change to what ships under `web/` without a changeset in `web/.changeset/`, or raising `version` of `web/package.json` by hand
-- Editing `web/vendor/` by hand: it is a packed copy of `plugins/audio` of the gyo repository
 - Putting a secret or a private address in the repository: the release keys and the Cloudflare token are GitHub secrets
 
 ## Commit Convention

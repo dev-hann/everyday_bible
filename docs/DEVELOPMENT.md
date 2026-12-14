@@ -66,7 +66,6 @@ The Android shell is built by `gyo run` (a debug APK, for a device) and by GitHu
 |------|------------|
 | `web/` | The app: React 19, Vite, TypeScript, Tailwind 4, shadcn/ui, lucide-react; Vitest for the tests. Source in `web/src/`, tests in `web/test/`, the samples of the Quiet Time API in `web/test/fixtures/qt/`. |
 | `web/public/data/bible.json` | The Bible, as the Flutter app bundled it. |
-| `web/vendor/audio/` | `@gyo-community/audio`, packed from the gyo repository, until it is on npm. |
 | `web/wrangler.jsonc` | How the web app is deployed: a Cloudflare Worker that holds `web/dist`. |
 | `web/.changeset/` | The changesets of the web app: one is committed with every change to what ships, in Korean. `deploy-web.yml` raises `version` of `web/package.json` from them and writes `web/CHANGELOG.md`. |
 | `shell/` | The Android shell, a gyo project. `shell/gyo.config.json` has its profiles, package name, version and icon; `shell/lib` is a symlink to `../web`. |

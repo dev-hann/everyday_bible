@@ -9,8 +9,6 @@ Android 셸(`../shell`)이 보여 주는 웹 앱이다. React + Vite + TypeScrip
   그리고 의존성을 조립하는 `service_locator.ts`.
 - `src/repository/`, `src/use_case/`, `src/provider/`, `src/pages/`, `src/widgets/` — [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md)의 층.
 - `public/data/bible.json` — 성경 전체. Flutter 앱이 품고 있던 파일과 같다(4.5 MB).
-- `vendor/audio/` — `@gyo-community/audio`. gyo 저장소의 `plugins/audio`를 `npm pack`으로 묶은 것이다. npm에 올라가면
-  `package.json`의 `"file:vendor/audio"`를 `"^0.1.0"`으로 바꾸고 이 폴더를 지운다.
 - `test/` — `src/`와 같은 구조의 Vitest 테스트. `test/fixtures/qt/`에 큐티 API의 실제 응답이 있다.
 - `vite.config.ts` — 빌드와 service worker: 앱과 성경을 미리 캐시에 담아, 네트워크 없이도 열리게 한다.
 

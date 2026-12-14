@@ -37,7 +37,7 @@ with a `StateNotifier` where a bloc was and a `Result` where an `Either` was.
   precache (`vite-plugin-pwa`). The first visit needs a network; from then on
   the app and the Bible open with none. The Bible is the file the Flutter app
   bundled, byte for byte, served with the web app.
-- **Audio: a gyo plugin.** `@gyo-community/audio` has a Media3 player in a
+- **Audio: a gyo plugin.** `@gyo-community/audio` (0.1.0, on npm) has a Media3 player in a
   `MediaSessionService` do the playing, so the meditation goes on behind
   another app and with the screen off, and follows the system's media
   controls. The page gives the orders and is told the state.
@@ -75,8 +75,6 @@ with a `StateNotifier` where a bloc was and a `Result` where an `Either` was.
   asked for live, as they always were.
 - (−) What the Flutter app kept on a device stays there, unread.
 - (−) The AI chat is gone until it is decided how a web app reaches Gemini.
-- (−) `@gyo-community/audio` is not on npm yet: the app carries a packed copy
-  (`web/vendor/audio/`) until it is.
 - This supersedes ADR-0002 (bundled Bible), 0004 (drift), 0005 (fpdart), 0006
   (very_good_analysis), 0007 (the test foundation), 0009 (forui) and 0010 (the
   release pipeline as it was); it amends ADR-0001 (the layers stay, a

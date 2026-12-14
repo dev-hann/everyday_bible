@@ -29,9 +29,6 @@ shell/android/.gradle/
 shell/android/app/build/
 web/dev-dist/
 web/.wrangler/
-# What building the shell leaves in the vendored plugin, whose Android module is built where it is.
-web/vendor/**/build/
-web/vendor/**/.gradle/
 
 # Android: the server the shell loads, written by gyo run and gyo build; a development build names this machine.
 shell/android/app/src/main/assets/gyo-config.json

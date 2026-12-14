@@ -1,13 +1,10 @@
 dist
 coverage
-vendor
 package-lock.json
 # Pages as their sites sent them: never reformatted.
 test/fixtures
 # What Changesets writes, in its own format: never reformatted.
 .changeset/*.md
 CHANGELOG.md
-# A package as it was packed: kept as it is.
-vendor
 # The Bible as the app ships it: byte for byte the file the Flutter app bundled.
 public/data
