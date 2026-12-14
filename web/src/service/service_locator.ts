@@ -2,15 +2,18 @@ import { ApkInstaller } from '@gyo-community/app-launcher';
 import { AudioPlayer } from '@gyo-community/audio';
 import { PackageInfo } from '@gyo-community/device-info';
 import { Downloader, Http } from '@gyo-community/http';
+import { SystemBars } from '@gyo-community/system-bars';
 import { AudioImpl } from '../repository/audio/audio_impl';
 import { BibleImpl } from '../repository/bible/bible_impl';
 import { QuietTimeImpl } from '../repository/quiet_time/quiet_time_impl';
 import { SettingImpl } from '../repository/setting/setting_impl';
+import { SystemBarsImpl } from '../repository/system_bars/system_bars_impl';
 import { UpdateImpl } from '../repository/update/update_impl';
 import { AudioUseCase } from '../use_case/audio_use_case';
 import { BibleUseCase } from '../use_case/bible_use_case';
 import { QuietTimeUseCase } from '../use_case/quiet_time_use_case';
 import { SettingUseCase } from '../use_case/setting_use_case';
+import { SystemBarsUseCase } from '../use_case/system_bars_use_case';
 import { UpdateUseCase } from '../use_case/update_use_case';
 import { BrowserLocalStorageService } from './browser_local_storage_service';
 import { GitHubRemoteService } from './github_remote_service';
@@ -67,6 +70,14 @@ let settings: SettingUseCase | undefined;
 export function settingUseCase(): SettingUseCase {
   settings ??= new SettingUseCase(new SettingImpl(new BrowserLocalStorageService()));
   return settings;
+}
+
+let systemBars: SystemBarsUseCase | undefined;
+
+/** The one system bars use case of the app, made the first time a screen is shown. */
+export function systemBarsUseCase(): SystemBarsUseCase {
+  systemBars ??= new SystemBarsUseCase(new SystemBarsImpl(new SystemBars()));
+  return systemBars;
 }
 
 let quietTime: QuietTimeUseCase | undefined;

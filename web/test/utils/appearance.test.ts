@@ -73,4 +73,16 @@ describe('applyAppearance', () => {
     stop();
     expect(listeners.size).toBe(0);
   });
+
+  it('runs what follows the theme each time the page has it', () => {
+    const listeners = stubMedia(false);
+    const root = document.createElement('html');
+    const onShown = vi.fn(() => root.dataset.theme);
+
+    applyAppearance(root, setting({ themeMode: 'system' }), onShown);
+    Object.assign(window.matchMedia('(prefers-color-scheme: dark)'), { matches: true });
+    listeners.forEach((listener) => listener());
+
+    expect(onShown.mock.results.map((result) => result.value)).toEqual(['light', 'dark']);
+  });
 });

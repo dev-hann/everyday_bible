@@ -81,7 +81,7 @@ service worker(오프라인 성경)는 그 주소에 묶여 있다.** 첫 릴리
 ## 플러그인
 
 gyo 플러그인은 npm에서 받고 `web/package.json`의 의존성이다: `@gyo-community/http`, `device-info`,
-`app-launcher`, `audio`.
+`app-launcher`, `audio`, `system-bars`.
 플러그인의 `android/`는 Gradle 라이브러리 모듈이라서, `gyo run`·`gyo build`·`gyo install`은 그
 모듈을 앱 빌드에 포함하고 등록 코드를 만든다. 플러그인을 추가한 뒤에는 셸을 다시 빌드해야 한다.
 
@@ -92,6 +92,16 @@ gyo 플러그인은 npm에서 받고 `web/package.json`의 의존성이다: `@gy
 
 `android/gyo-bridge/`는 gyo CLI의 템플릿에서 온 모듈이다. gyo가 덮어쓰지 않으므로, 템플릿이 바뀌면
 셸의 `MainActivity.kt`와 함께 손으로 맞춘다.
+
+## 창의 색
+
+셸 창 자체의 색은 `android/app/src/main/res/values/themes.xml`에 있다. 앱은 다크 테마를 기본으로 하므로,
+상태바와 내비게이션 바, 페이지 뒤의 창 배경을 앱 바의 색(`colors.xml`의 `app_bar`)으로 둔다. 이 색은
+페이지가 열리기 전까지 보이는 것이다. 페이지가 열리면 `@gyo-community/system-bars`가 페이지의 테마에
+맞춰 상태바와 내비게이션 바를 다시 칠한다.
+
+같은 이유로 `MainActivity.kt`의 `setupWebView`가 WebView의 배경색을 그 색으로 둔다. WebView는 페이지의
+스타일시트가 읽히기 전까지 흰색으로 칠해지기 때문이다. 템플릿과 다른 줄은 이것 하나다.
 
 ## iOS
 

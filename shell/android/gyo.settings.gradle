@@ -10,3 +10,5 @@ include ':gyo-plugin-device-info'
 project(':gyo-plugin-device-info').projectDir = file('../../web/node_modules/@gyo-community/device-info/android')
 include ':gyo-plugin-http'
 project(':gyo-plugin-http').projectDir = file('../../web/node_modules/@gyo-community/http/android')
+include ':gyo-plugin-system-bars'
+project(':gyo-plugin-system-bars').projectDir = file('../../web/node_modules/@gyo-community/system-bars/android')

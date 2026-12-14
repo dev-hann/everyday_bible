@@ -64,11 +64,12 @@ npm run build && npx wrangler deploy
 
 페이지는 기기에 gyo 플러그인을 통해서만 닿는다:
 
-| 플러그인                      | 쓰임                                                     |
-| ----------------------------- | -------------------------------------------------------- |
-| `@gyo-community/http`         | 큐티 API와 GitHub API(relay), APK 내려받기               |
-| `@gyo-community/audio`        | 묵상 오디오 재생. 앱이 뒤로 가도, 화면이 꺼져도 계속된다 |
-| `@gyo-community/device-info`  | 설치된 앱의 버전                                         |
-| `@gyo-community/app-launcher` | APK 설치                                                 |
+| 플러그인                      | 쓰임                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `@gyo-community/http`         | 큐티 API와 GitHub API(relay), APK 내려받기                              |
+| `@gyo-community/audio`        | 묵상 오디오 재생. 앱이 뒤로 가도, 화면이 꺼져도 계속된다                |
+| `@gyo-community/device-info`  | 설치된 앱의 버전                                                        |
+| `@gyo-community/app-launcher` | APK 설치                                                                |
+| `@gyo-community/system-bars`  | 상태바와 내비게이션 바를 앱 테마의 색으로. 셸이 기본으로 보이는 색 대신 |
 
-셸이 빌드 전에 Android 모듈을 포함한다(`../shell/README.md`). 브라우저에서는 이 넷이 없고, 각 기능은 그렇다고 말한다.
+셸이 빌드 전에 Android 모듈을 포함한다(`../shell/README.md`). 브라우저에서는 이 다섯이 없고, 각 기능은 그렇다고 말한다.

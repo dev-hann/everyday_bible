@@ -29,6 +29,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
@@ -178,6 +179,9 @@ class MainActivity : AppCompatActivity() {
 
     @Suppress("DEPRECATION") // allowUniversalAccessFromFileURLs is the setting gyo.config.json names
     private fun setupWebView(gyoConfig: GyoConfig) {
+        // A WebView paints white until the page has its stylesheet. The window shows the app's
+        // dark theme until then (themes.xml), which is the app's default: the page starts on it.
+        webView.setBackgroundColor(ContextCompat.getColor(this, R.color.app_bar))
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

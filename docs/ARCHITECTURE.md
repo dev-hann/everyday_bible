@@ -66,6 +66,7 @@ widget    → provider                    // a widget gets data and callbacks
 | The Bible cannot be read | `ServerFailure` (`HTTP 404`) or `ParseFailure`; the reader shows `성경을 불러오지 못했어요` and a way to try again |
 | A day's Quiet Time cannot be read | `ServerFailure` (`HTTP 404`: the day has none, or the API refused), `NetworkFailure` (no answer), `ParseFailure`; the day's card or the reader says so |
 | A meditation cannot be loaded | The audio plugin rejects; the audio bar says so and offers to try again |
+| The system bars cannot be painted | The plugin rejects; `SystemBarsUseCase.paint()` answers it and the settings notifier lets it be: there is nothing on the page to do about it |
 | Failure types | `ServerFailure` (the server answered, but not with what was asked), `NetworkFailure` (no answer arrived), `ParseFailure` (it came, but nothing in it could be read) — `model/failures.ts` |
 
 ---
@@ -127,6 +128,7 @@ The three tabs — Bible, QuiteTime, Setting — are the bar at the bottom of ea
 | `QuietTimeRepo` — `QuietTimeImpl` | The Quiet Time API, through the relay |
 | `SettingRepo` — `SettingImpl` | The reader's choices, under `setting` in the page's storage |
 | `AudioRepo` — `AudioImpl` | The native audio plugin |
+| `SystemBarsRepo` — `SystemBarsImpl` | The native system-bars plugin; where there is none, as in a browser, nothing is asked |
 | `UpdateRepo` — `UpdateImpl` | The installed version (`PackageInfo`), a download into the cache (`Downloader`), the installer of an APK (`ApkInstaller`), and the newest release on GitHub |
 
 ---
@@ -168,7 +170,7 @@ The web app is served, not bundled, so the page could not open with no network �
 
 ## Dependency Wiring
 
-There is no DI container. `web/src/service/service_locator.ts` exports one factory per object of the app: `bibleUseCase()`, `settingUseCase()`, `quietTimeUseCase()`, `audioUseCase()`, `updateUseCase(buildVersion)`, and the request settings of the two APIs (`quietTimeClientOptions`, `gitHubClientOptions`).
+There is no DI container. `web/src/service/service_locator.ts` exports one factory per object of the app: `bibleUseCase()`, `settingUseCase()`, `quietTimeUseCase()`, `audioUseCase()`, `updateUseCase(buildVersion)`, `systemBarsUseCase()`, and the request settings of the two APIs (`quietTimeClientOptions`, `gitHubClientOptions`).
 
 - Each factory keeps its object in a module-level variable and makes it the first time it is asked (`??=`). The relay is made once, and only when something outside is asked for.
 - No object is made when the module is imported: a repository holds the relay, which exists only in the WebView. `main.tsx` makes the settings notifier before the first frame, so that the reader's theme is on the page when it is shown.
@@ -187,8 +189,11 @@ There is no DI container. `web/src/service/service_locator.ts` exports one facto
 | The installed version | `@gyo-community/device-info` | The version row of Settings |
 | The installer of an APK | `@gyo-community/app-launcher` | The update of the app |
 | A player outside the WebView | `@gyo-community/audio` | The meditation of a day, which goes on in the background |
+| The colors of the system bars | `@gyo-community/system-bars` | The status bar and the navigation bar, in `card`: the color of the app bar and of the tab bar under the theme the page has. `SettingsNotifier` asks each time the page has its theme, the system's change included (`utils/bar_colors.ts` reads the token) |
 
-The page reaches the device through these packages only, and where one is missing the feature gives way: in a plain browser the update row asks nothing, and the audio bar says it cannot play. That is what keeps iOS an add-on: a shell with Swift implementations of the plugins needs nothing of the page (ADR-0012).
+The page reaches the device through these packages only, and where one is missing the feature gives way: in a plain browser the update row asks nothing, the audio bar says it cannot play, and the system bars stay as the browser has them. That is what keeps iOS an add-on: a shell with Swift implementations of the plugins needs nothing of the page (ADR-0012).
+
+The window of the shell has colors of its own, which show before the page has said its: `shell/android/app/src/main/res/values/themes.xml` paints the status bar, the navigation bar and the window behind the page in `app_bar`, the app bar of the dark theme, which is the app's default.
 
 ### The Update of the App
 

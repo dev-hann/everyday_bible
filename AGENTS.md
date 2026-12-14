@@ -32,14 +32,14 @@ The app is the web app (`web/`) shown by its Android shell (`shell/`). Until 202
 
 - `service/` → `repository/` → `use_case/` → `provider/`, with `model/`, `utils/`, `pages/` and `widgets/`, all under `web/src/`. A widget's file is its description.
 - A provider is a notifier class on `StateNotifier`, tested without React, and a hook next to it that binds the notifier to a screen. Only a `pages/*_view.tsx` reads providers; a widget receives data and `on*` callbacks.
-- The Bible is read from the web app's own origin (`fetch('/data/bible.json')`). The Quiet Time API and the GitHub API are asked through the native relay (`@gyo-community/http`): they answer another origin. The meditation audio is played by the native plugin (`@gyo-community/audio`).
+- The Bible is read from the web app's own origin (`fetch('/data/bible.json')`). The Quiet Time API and the GitHub API are asked through the native relay (`@gyo-community/http`): they answer another origin. The meditation audio is played by the native plugin (`@gyo-community/audio`). The system bars are painted by the native plugin (`@gyo-community/system-bars`), in the colors of the page's theme.
 
 ## Native access: the shell and iOS
 
 iOS is not built today (`platforms.ios.enabled` is false in `shell/gyo.config.json`). It stays an add-on, so:
 
 - The page reaches the device only through a gyo plugin package. Never through `window.androidBridge`, and never through an API only Android has.
-- Where a plugin is missing, the feature gives way instead of failing: the update row asks nothing, the audio bar says it cannot play. `isAvailable()` says whether there is one.
+- Where a plugin is missing, the feature gives way instead of failing: the update row asks nothing, the audio bar says it cannot play, the system bars stay the shell's own. `isAvailable()` says whether there is one.
 - The layout keeps clear of the notch and the home indicator with `env(safe-area-inset-*)` (`viewport-fit=cover` in `web/index.html`); the Android shell does that itself.
 
 ## Design System
