@@ -1,6 +1,6 @@
 # ADR-0008: Firebase AI Logic for the AI chat feature
 
-- **Status**: Accepted
+- **Status**: On hold, by ADR-0012: the Flutter app had it; the web app does not, until a way is chosen
 - **Date**: 2026-10-25
 
 ## Context

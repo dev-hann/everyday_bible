@@ -5,57 +5,39 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.opencode/
 
 # IntelliJ related
 *.iml
 *.ipr
 *.iws
 .idea/
+.vscode/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# Dependencies
+node_modules/
 
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
-**/ephemeral/
-._*
-.dart_tool/
-.flutter-plugins
-.flutter-plugins-dependencies
-.packages
-.pub-cache/
-.pub/
-/build/
+# Build output and caches
+/dist/
+/coverage/
+shell/android/build/
+shell/android/.gradle/
+shell/android/app/build/
+web/dev-dist/
+web/.wrangler/
 
-# Web related
-lib/generated_plugin_registrant.dart
+# Android: the server the shell loads, written by gyo run and gyo build; a development build names this machine.
+shell/android/app/src/main/assets/gyo-config.json
+shell/android/local.properties
+# Record of the last plugin sync: machine specific.
+shell/.gyo-plugins
 
-# Symbolication related
-app.*.symbols
-
-# Obfuscation related
-app.*.map.json
-
-# Exceptions to above rules.
-!/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
-
-flutter_jank_metrics_*.json
-
-# Firebase credentials (contain API keys — never commit real ones).
-# Restore locally via `flutterfire configure` (see README → Development).
-android/app/google-services.json
-lib/firebase_options.dart
-
-# Android release signing (never commit the keystore or its passwords).
-android/key.properties
-android/app/release.keystore
-
-# Agent tooling artifacts
-.agents/
-skills-lock.json
+# Android signing: never committed
+**/*.keystore
+**/*.jks
+**/keystore.properties
+**/key.properties

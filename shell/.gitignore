@@ -1,0 +1,25 @@
+node_modules/
+dist/
+build/
+.DS_Store
+*.log
+.env
+.env.local
+.gradle/
+*.iml
+.idea/
+local.properties
+android/build/
+android/.gradle/
+# The server the app loads, written by gyo run and gyo build; a development build names this machine.
+android/app/src/main/assets/gyo-config.json
+ios/Sources/Resources/gyo-config.json
+# Release signing: secrets, never committed.
+android/keystore.properties
+*.jks
+*.keystore
+ios/build/
+ios/Pods/
+ios/*.xcworkspace
+# Record of the last plugin sync: machine specific.
+.gyo-plugins

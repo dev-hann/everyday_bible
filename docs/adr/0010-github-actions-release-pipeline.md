@@ -1,6 +1,6 @@
 # ADR-0010: GitHub Actions release pipeline
 
-- **Status**: Accepted
+- **Status**: Superseded by ADR-0012 (the web app to Cloudflare, the shell by `gyo build`)
 - **Date**: 2026-10-25
 
 ## Context

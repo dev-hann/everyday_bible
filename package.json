@@ -1,0 +1,13 @@
+{
+  "name": "everyday-bible",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Everyday Bible: a Flutter app until 4.0.0, now a web app (web/) shown by its gyo WebView shell (shell/).",
+  "license": "UNLICENSED",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}

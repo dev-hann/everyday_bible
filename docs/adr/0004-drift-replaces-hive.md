@@ -1,6 +1,6 @@
 # ADR-0004: drift replaces hive as local storage
 
-- Status: Accepted
+- Status: Superseded by ADR-0012 (the storage of the page; no drift)
 - Date: 2026-10 (`95f8bfa` "Replace: hive -> drift storage")
 
 ## Context

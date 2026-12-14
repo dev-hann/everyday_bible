@@ -1,0 +1,65 @@
+import { useEffect } from 'react';
+import { AppBar } from '../widgets/app_bar';
+import { AudioPlayerBar } from '../widgets/audio_player_bar';
+import { ErrorStateView } from '../widgets/error_state_view';
+import { Loading } from '../widgets/loading';
+import { VerseText } from '../widgets/verse_text';
+import { audioNotifier, useAudio } from '../provider/audio_notifier';
+import { quietTimeNotifier, useQuietTime } from '../provider/quiet_time_notifier';
+
+interface QuietTimeViewProps {
+  /** The day shown, as `2026-12-13`. */
+  date: string;
+  onBack: () => void;
+}
+
+/** The Quiet Time of one day: its title, its passage, and the meditation audio under it. */
+export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
+  const { status, quietTime } = useQuietTime(date);
+  const reader = quietTimeNotifier(date);
+  const audio = useAudio();
+  const player = audioNotifier();
+  const data = quietTime?.data;
+
+  // The meditation of the day is prepared as soon as the day is read: its title names it.
+  useEffect(() => {
+    if (data !== undefined) void player.open(date, data.title);
+  }, [date, data, player]);
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <AppBar title={data?.title ?? '큐티'} onBack={onBack} />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-40">
+        {status === 'loading' && <Loading />}
+        {status === 'failed' && (
+          <ErrorStateView message="큐티를 불러오지 못했어요" onRetry={() => reader.retry()} />
+        )}
+        {quietTime !== null && (
+          <>
+            <p className="text-center text-sm text-muted-foreground">
+              {quietTime.data.date} · {quietTime.data.bibleName} {quietTime.data.chapter}
+            </p>
+            <div className="pt-6">
+              {quietTime.verses.map((verse, at) => (
+                <VerseText key={at} number={verse.verse} text={verse.text} />
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+      {audio.status !== 'idle' && (
+        <div className="fixed inset-x-0 bottom-0 z-10 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+          <div className="mx-auto max-w-2xl">
+            <AudioPlayerBar
+              status={audio.status}
+              playback={audio.playback}
+              onToggle={() => player.toggle()}
+              onSeek={(positionMs) => player.seek(positionMs)}
+              onRetry={() => void player.open(date, data?.title ?? '묵상')}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

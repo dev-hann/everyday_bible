@@ -1,6 +1,6 @@
 # ADR-0009: forui as the design system foundation
 
-- **Status**: Accepted
+- **Status**: Superseded by ADR-0012 (shadcn/ui)
 - **Date**: 2026-10-25
 
 ## Context

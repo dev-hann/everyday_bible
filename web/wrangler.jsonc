@@ -1,0 +1,10 @@
+{
+  // Where the web app is served from: a Cloudflare Worker that holds the built files and runs no
+  // code. The Quiet Time API and the releases of the app are asked for by the app's shell itself.
+  "name": "everyday-bible",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}

@@ -1,0 +1,12 @@
+// Written by gyo. DO NOT EDIT: gyo run, gyo build and gyo install rewrite it before every build.
+
+// Every plugin installed in lib/ is one Gradle module, included from where node_modules keeps it.
+
+include ':gyo-plugin-app-launcher'
+project(':gyo-plugin-app-launcher').projectDir = file('../../web/node_modules/@gyo-community/app-launcher/android')
+include ':gyo-plugin-audio'
+project(':gyo-plugin-audio').projectDir = file('../../web/node_modules/@gyo-community/audio/android')
+include ':gyo-plugin-device-info'
+project(':gyo-plugin-device-info').projectDir = file('../../web/node_modules/@gyo-community/device-info/android')
+include ':gyo-plugin-http'
+project(':gyo-plugin-http').projectDir = file('../../web/node_modules/@gyo-community/http/android')

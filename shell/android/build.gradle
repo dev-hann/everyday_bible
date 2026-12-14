@@ -1,0 +1,7 @@
+// Top-level build file: the version of the build tool every module uses.
+// Kotlin comes built into the Android Gradle Plugin.
+// `gyo doctor` checks for the JDK and the SDK platform these need.
+plugins {
+    id 'com.android.application' version '9.5.3' apply false
+    id 'com.android.library' version '9.5.3' apply false
+}

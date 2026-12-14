@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans:
+    system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  /* Lengths that are not text stay what they are: a larger text size moves nothing. */
+  --spacing: 4px;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The theme the reader chose, or the system's: a blue for what takes the reader forward, on a cool grey. */
+:root {
+  /* The one corner every rounded edge is measured from. */
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.004 260);
+  --foreground: oklch(0.24 0.02 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.02 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.02 265);
+  --primary: oklch(0.52 0.15 258);
+  --primary-foreground: oklch(0.985 0.004 260);
+  --secondary: oklch(0.955 0.008 260);
+  --secondary-foreground: oklch(0.24 0.02 265);
+  --muted: oklch(0.955 0.008 260);
+  --muted-foreground: oklch(0.5 0.02 265);
+  --accent: oklch(0.94 0.012 258);
+  --accent-foreground: oklch(0.24 0.02 265);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.24 0.02 265 / 12%);
+  --input: oklch(0.24 0.02 265 / 18%);
+  --ring: oklch(0.52 0.15 258);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.24 0.02 265);
+  --sidebar-primary: oklch(0.52 0.15 258);
+  --sidebar-primary-foreground: oklch(0.985 0.004 260);
+  --sidebar-accent: oklch(0.94 0.012 258);
+  --sidebar-accent-foreground: oklch(0.24 0.02 265);
+  --sidebar-border: oklch(0.24 0.02 265 / 12%);
+  --sidebar-ring: oklch(0.52 0.15 258);
+}
+
+.dark {
+  --background: oklch(0.17 0.012 262);
+  --foreground: oklch(0.96 0.005 260);
+  --card: oklch(0.22 0.015 262);
+  --card-foreground: oklch(0.96 0.005 260);
+  --popover: oklch(0.22 0.015 262);
+  --popover-foreground: oklch(0.96 0.005 260);
+  --primary: oklch(0.72 0.11 255);
+  --primary-foreground: oklch(0.18 0.03 262);
+  --secondary: oklch(0.28 0.015 262);
+  --secondary-foreground: oklch(0.96 0.005 260);
+  --muted: oklch(0.28 0.015 262);
+  --muted-foreground: oklch(0.71 0.01 260);
+  --accent: oklch(0.28 0.015 262);
+  --accent-foreground: oklch(0.96 0.005 260);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.72 0.11 255);
+  --sidebar: oklch(0.22 0.015 262);
+  --sidebar-foreground: oklch(0.96 0.005 260);
+  --sidebar-accent: oklch(0.28 0.015 262);
+  --sidebar-accent-foreground: oklch(0.96 0.005 260);
+  --sidebar-border: oklch(1 0 0 / 10%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  /* The text size the reader chose: every text grows or shrinks, nothing else does. */
+  :root[data-text-size='small'] {
+    font-size: 80%;
+  }
+  :root[data-text-size='large'] {
+    font-size: 120%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: 0;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  html {
+    @apply font-sans;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

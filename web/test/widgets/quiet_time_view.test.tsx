@@ -1,0 +1,150 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AudioState } from '@gyo-community/audio';
+import { StateNotifier, useNotifierState } from '../../src/provider/state_notifier';
+import type { QuietTimeState } from '../../src/provider/quiet_time_notifier';
+import type { AudioView } from '../../src/provider/audio_notifier';
+
+const DAY = '2026-12-13';
+const url = 'https://meditation.su.or.kr/meditation_mp3/2026/20261213.mp3';
+
+const quietTime = {
+  data: {
+    type: 'QT1',
+    date: DAY,
+    bibleName: '창세기',
+    chapter: '1:1-31',
+    title: '하나님의 창조',
+    summary: '',
+  },
+  verses: [{ chapter: 1, verse: 1, text: '태초에 하나님이 천지를 창조하시니라' }],
+};
+
+class FakeReader extends StateNotifier<QuietTimeState> {
+  constructor(state: QuietTimeState) {
+    super(state);
+  }
+}
+class FakeAudio extends StateNotifier<AudioView> {
+  constructor(state: AudioView) {
+    super(state);
+  }
+}
+
+let QuietTimeView: typeof import('../../src/pages/quiet_time_view').QuietTimeView;
+let reader: FakeReader;
+const retry = vi.fn();
+const open = vi.fn(async () => undefined);
+const toggle = vi.fn();
+const seek = vi.fn();
+
+async function loadView(state: QuietTimeState, audio: AudioView): Promise<void> {
+  vi.resetModules();
+  reader = new FakeReader(state);
+  const player = new FakeAudio(audio);
+  vi.doMock('../../src/provider/quiet_time_notifier', () => ({
+    useQuietTime: () => useNotifierState(reader),
+    quietTimeNotifier: () => ({ retry }),
+  }));
+  vi.doMock('../../src/provider/audio_notifier', () => ({
+    useAudio: () => useNotifierState(player),
+    audioNotifier: () => ({ open, toggle, seek }),
+  }));
+  ({ QuietTimeView } = await import('../../src/pages/quiet_time_view'));
+}
+
+const ready: AudioState = {
+  status: 'paused',
+  reason: 'load',
+  positionMs: 0,
+  durationMs: 940_000,
+  url,
+};
+
+describe('QuietTimeView', () => {
+  beforeEach(() => {
+    open.mockClear();
+    toggle.mockClear();
+  });
+
+  afterEach(() => open.mockClear());
+
+  it('says that the day is being read', async () => {
+    await loadView(
+      { status: 'loading', date: DAY, quietTime: null },
+      { status: 'idle', playback: null, date: null }
+    );
+    render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+
+    expect(screen.getByRole('heading', { level: 1, name: '큐티' })).toBeTruthy();
+    expect(screen.getByRole('status', { name: '불러오는 중' })).toBeTruthy();
+  });
+
+  it('says that the day could not be read, and reads again when asked', async () => {
+    await loadView(
+      { status: 'failed', date: DAY, quietTime: null },
+      { status: 'idle', playback: null, date: null }
+    );
+    render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the title of the day, its passage, and the verse', async () => {
+    await loadView(
+      { status: 'ready', date: DAY, quietTime },
+      { status: 'idle', playback: null, date: null }
+    );
+    render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+
+    expect(screen.getByRole('heading', { level: 1, name: '하나님의 창조' })).toBeTruthy();
+    expect(screen.getByText('2026-12-13 · 창세기 1:1-31')).toBeTruthy();
+    expect(screen.getByText('태초에 하나님이 천지를 창조하시니라')).toBeTruthy();
+  });
+
+  it('prepares the meditation of the day once the day is read, named after its title', async () => {
+    await loadView(
+      { status: 'ready', date: DAY, quietTime },
+      { status: 'loading', playback: null, date: DAY }
+    );
+    render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+
+    expect(open).toHaveBeenCalledExactlyOnceWith(DAY, '하나님의 창조');
+  });
+
+  it('goes back by its arrow', async () => {
+    await loadView(
+      { status: 'ready', date: DAY, quietTime },
+      { status: 'idle', playback: null, date: null }
+    );
+    const onBack = vi.fn();
+    render(<QuietTimeView date={DAY} onBack={onBack} />);
+
+    fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
+
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('has the audio bar once a meditation is on its way, and not before', async () => {
+    await loadView(
+      { status: 'ready', date: DAY, quietTime },
+      { status: 'idle', playback: null, date: null }
+    );
+    const { unmount } = render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+    expect(screen.queryByRole('button', { name: '재생' })).toBeNull();
+    unmount();
+
+    await loadView(
+      { status: 'ready', date: DAY, quietTime },
+      { status: 'ready', playback: ready, date: DAY }
+    );
+    render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: '재생' }));
+
+    expect(toggle).toHaveBeenCalledTimes(1);
+  });
+});
