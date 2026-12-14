@@ -11,6 +11,11 @@ if (!('ResizeObserver' in globalThis)) {
   } as unknown as typeof ResizeObserver;
 }
 if (typeof Element !== 'undefined') Element.prototype.scrollIntoView ??= () => undefined;
+// A canvas, on which the settings read the colors of the system bars: jsdom has the element and
+// nothing behind it. A test that paints one gives its own.
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = () => null;
+}
 
 // What a test rendered does not stay on the screen of the next one.
 afterEach(() => {

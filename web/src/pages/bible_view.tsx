@@ -44,7 +44,7 @@ export function BibleView(tabs: TabProps) {
           </Button>
         }
       />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-[calc(80px+env(safe-area-inset-bottom))]">
         {bible.status === 'loading' && <Loading />}
         {bible.status === 'failed' && (
           <ErrorStateView message="성경을 불러오지 못했어요" onRetry={() => void notifier.load()} />

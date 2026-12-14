@@ -61,7 +61,7 @@ export function AudioPlayerBar({
           aria-label={playing ? '일시정지' : '재생'}
           disabled={loading}
           onClick={onToggle}
-          className="rounded-full disabled:opacity-100"
+          className="size-11 rounded-full disabled:opacity-100"
         >
           {loading ? (
             <LoaderCircle
@@ -81,7 +81,8 @@ export function AudioPlayerBar({
               value={[holding ?? Math.min(position, duration)]}
               max={duration}
               step={1000}
-              className="py-3"
+              // 44px to the finger on the slider itself: its thumb is smaller than it takes to move it.
+              className="py-4"
               onValueChange={([value]) => setHolding(value)}
               onValueCommit={([value]) => {
                 setHolding(null);
@@ -91,7 +92,7 @@ export function AudioPlayerBar({
           ) : (
             <Skeleton className="h-7 w-full" />
           )}
-          <div className="text-xs tabular-nums text-muted-foreground">
+          <div className="text-[length:max(0.75rem,11px)] leading-4 tabular-nums text-muted-foreground">
             {clock(holding ?? position)} / {duration > 0 ? clock(duration) : '--:--'}
           </div>
         </div>

@@ -26,7 +26,7 @@ export function Segmented<T extends string>({
             role="radio"
             aria-checked={chosen}
             className={cn(
-              'min-h-9 rounded-md px-2.5 text-sm transition-colors',
+              'min-h-11 min-w-11 rounded-md px-2.5 text-sm transition-colors',
               chosen
                 ? 'bg-background font-medium text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'

@@ -20,7 +20,8 @@ The design system is shadcn/ui for React with Tailwind CSS 4, and `lucide-react`
 - **A blue for what takes the reader forward.** `primary` is a blue in both themes; everything else is a cool grey. The Flutter app's theme (forui, neutral) had no accent of its own.
 - **Text size scales text and nothing else.** `:root[data-text-size='small']` sets the root font size to 80 %, `'large'` to 120 % (`medium` is the page's own). Every text is in rem and follows; every length is in pixels — `--spacing: 4px` in `@theme` — and does not. The tabs stay 56px under 크게.
 - **The system font of the device** (Noto Sans KR on Android). The Flutter app bundled two decorative fonts and used neither; they are not carried over.
-- **Touch targets of 44px:** shadcn's default button is 32px, so every interactive element is made `h-11` / `size-11` through `className`, or its hit area is made 48px with an `after:` that is larger than it looks (the chapter chips of the sheet, the thumb of the slider).
+- **Touch targets of 44px:** shadcn's default button is 32px and the day of its calendar 28px, so every interactive element is at least 44px in each direction. A button is made `h-11` / `size-11` through `className`, the play button of the audio bar included; a segment of `Segmented` is `min-h-11`; the calendar fills the width of the page and takes `--cell-size: --spacing(11)`, which its arrows, its caption and its days follow; the chapter chips stand in a grid whose column is at least 2.75rem and are `min-h-11`; the slider is `py-4`, so that 44px of it takes the finger, its thumb being 12px.
+- **The system bars take the colors of the page.** Through `@gyo-community/system-bars` the status bar and the navigation bar are painted `card`, the color of the app bar and of the tab bar, with icons that read on it. `SettingsNotifier` asks for them each time the page has its theme, the system's change included. Where there is no plugin, as in a browser, they stay as they are; the shell shows `app_bar`, the dark theme's, until the page has said its colors.
 
 ## Color Rules
 
@@ -47,12 +48,11 @@ shadcn color tokens are used throughout:
 
 - Text sizes through Tailwind (`text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`), weights `font-medium` / `font-semibold`.
 - Where each size is:
-  - `text-xl font-semibold` — the title of a day, at the top of its reader.
-  - `text-lg font-semibold` — the title of a day in its card.
+  - `text-lg font-semibold` — the title of a day in its card. In the reader of a day it is the title of the app bar.
   - `text-base font-semibold` — the title of the app bar.
   - `text-base` — a verse, the summary of a day, a row of the settings.
   - `text-sm` — a verse number, a second line, the date and the passage of a day.
-  - `text-xs` — a tab's label, the time of the audio.
+  - `text-xs` — a tab's label, the time of the audio: both follow the text size and stay at 11px at least (`text-[length:max(0.75rem,11px)]`), as smaller than that does not read.
 
 Korean text rules:
 
@@ -68,11 +68,12 @@ No central spacing tokens. Use raw values: Tailwind classes (`p-4`, `gap-3`).
 - **Minimum touch target:** 44px.
 - **Screen horizontal padding:** 16 (`px-4`).
 - **Width:** every page is at most `max-w-2xl`, centred.
+- **What a page leaves under a fixed bar:** 80px under the tab bar (`pb-[calc(80px+env(safe-area-inset-bottom))]`) and 160px under the audio bar of a reader (`pb-[160px]`), in pixels: a larger text size moves nothing.
 - **App bar** (`AppBar`): sticky, 56px high (`h-14`), `bg-card` with a 1px `border-b`; a back arrow (`size-11`) where there is a way back; a 44px icon button for an action; the title is plain text, never a button.
 - **Tab bar** (`BottomTabs`): fixed to the bottom, 56px high, `bg-card` with a 1px `border-t`, clear of the home indicator (`env(safe-area-inset-bottom)`); three tabs with an icon and a label, the one shown in `text-primary` and `aria-current="page"`.
 - **Corners:** every rounded corner is measured from one token, `--radius` (`0.625rem`): `rounded-lg` for a button, `rounded-xl` for a card, `rounded-full` for what is round (the play button, a chapter chip).
 - **A verse** (`VerseText`): its number over a hairline (`Separator`) in `text-sm font-semibold text-muted-foreground`, its text under it in `text-base leading-relaxed`, there to be selected and copied.
-- **The chapter sheet** (`ChapterSheet`): shadcn's `Sheet` from the left, 85 % of the width; a search field at the top; every book as a 44px row that opens its chapters; the chapters as chips (`min-h-10 min-w-11`, a 48px target).
+- **The chapter sheet** (`ChapterSheet`): shadcn's `Sheet` from the left, 85 % of the width; a search field at the top; every book as a 44px row that opens its chapters; the chapters as chips in a grid (`grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]`, `gap-1.5`, each `min-h-11`), so that a column keeps its chapters whatever a chip's width.
 
 ## Elevation Rules
 
@@ -107,7 +108,7 @@ Components live in `web/src/widgets/`. Flat directory.
 | `SettingsGroup` | `Separator` dividers |
 | `SettingsTile` | shadcn tokens (no list primitive); as a `button`, an `a` or a `div` |
 | `UpdateRow` | the app version row of Settings (`앱 버전`), as keek-news wrote it: a `div` with an icon, a line whose status words sit in a `role="status"` — or a new `role="alert"` for a failure — and one `Button` outline (`h-11`) whose label follows the status |
-| Calendar | shadcn `Calendar` (react-day-picker), in Korean (`date-fns/locale`), a year back from today |
+| Calendar | shadcn `Calendar` (react-day-picker), in Korean (`date-fns/locale`), a year back from today; its grid fills the width (`classNames.root: 'w-full'`) with cells of 44px and more (`--cell-size: --spacing(11)`), and its weekday heads stand over the days |
 | Snackbar / toast | `Toaster` (sonner), top-centre, gone after 2500ms |
 
 ### The names a screen reader hears

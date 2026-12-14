@@ -135,7 +135,8 @@ function ChapterPicker({ books, bookIndex, chapterNumber, onPick }: ChapterPicke
                   )}
                 </button>
                 {spread && (
-                  <div className="flex flex-wrap gap-1.5 pb-3">
+                  // A grid, not a wrapping row: the chapters of a column keep their place, whatever a chip's width.
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5 pb-3">
                     {book.chapters.map((chapter) => {
                       const here = index === bookIndex && chapter.number === chapterNumber;
                       return (
@@ -147,8 +148,8 @@ function ChapterPicker({ books, bookIndex, chapterNumber, onPick }: ChapterPicke
                           aria-current={here ? 'true' : undefined}
                           onClick={() => onPick(index, chapter.number)}
                           className={cn(
-                            // The target is 4px larger on every side than it looks: 48px to the finger.
-                            'relative min-h-10 min-w-11 rounded-full px-3 text-sm after:absolute after:-inset-1',
+                            // 44px and more in either direction: a column is never narrower than 2.75rem.
+                            'min-h-11 rounded-full px-1 text-sm',
                             here
                               ? 'bg-primary font-medium text-primary-foreground'
                               : 'bg-secondary text-secondary-foreground'

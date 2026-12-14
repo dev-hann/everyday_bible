@@ -29,7 +29,7 @@ export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <AppBar title={data?.title ?? '큐티'} onBack={onBack} />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-40">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-[160px]">
         {status === 'loading' && <Loading />}
         {status === 'failed' && (
           <ErrorStateView message="큐티를 불러오지 못했어요" onRetry={() => reader.retry()} />

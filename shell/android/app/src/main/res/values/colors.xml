@@ -9,4 +9,8 @@
     <color name="white">#FFFFFFFF</color>
     <color name="gyo_primary">#667eea</color>
     <color name="gyo_primary_dark">#764ba2</color>
+    <!-- The app bar and the tab bar of the app's dark theme, which is its default: what the shell
+         shows before the page has said its colors. The page sets them through
+         @gyo-community/system-bars. -->
+    <color name="app_bar">#FF171B22</color>
 </resources>

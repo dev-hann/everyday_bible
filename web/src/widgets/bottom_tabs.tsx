@@ -38,7 +38,8 @@ export function BottomTabs({ current, ...opens }: BottomTabsProps) {
                 type="button"
                 aria-current={here ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-14 w-full flex-col items-center justify-center gap-1 text-xs font-medium',
+                  // The label follows the text size of the reader, and stays at 11px: smaller than that does not read.
+                  'flex min-h-14 w-full flex-col items-center justify-center gap-1 text-[length:max(0.75rem,11px)] leading-4 font-medium',
                   here ? 'text-primary' : 'text-muted-foreground'
                 )}
                 onClick={opens[open]}
