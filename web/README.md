@@ -39,8 +39,13 @@ npx wrangler login    # 처음 한 번. 브라우저를 자동으로 열 수 없
 npm run build && npx wrangler deploy
 ```
 
-주소는 셸의 `standalone` 프로필이 여는 곳이다(`../shell/gyo.config.json`). `main`에 `web/` 변경이 올라오면
-GitHub Actions(`deploy-web.yml`)이 검사하고 빌드해 배포한다. 파일은 항상 재검증되므로 다시 배포하면 바로 보인다.
+주소는 https://everyday-bible.notion-blog-proxy.workers.dev 이고, 셸의 `standalone` 프로필이 이 주소를 연다
+(`../shell/gyo.config.json`). `notion-blog-proxy`는 이 Cloudflare 계정의 workers.dev 하위 도메인이다. `main`에
+`web/` 변경이 올라오면 GitHub Actions(`deploy-web.yml`)이 검사하고 빌드해 배포한다. 파일은 항상 재검증되므로
+(`max-age=0`) 다시 배포하면 바로 보인다.
+
+배포 직후 몇 초는 가장 큰 파일(`data/bible.json`)이 404로 답할 수 있다(2026-12-14 첫 배포에서 첫 요청이 그랬고,
+몇 초 뒤부터 200). 그 사이에 앱을 연 독자는 성경을 불러오지 못했다는 화면을 보고, 다시 시도하면 읽는다.
 
 ### 버전
 
