@@ -1,0 +1,34 @@
+{
+  "name": "everyday-bible",
+  "version": "4.0.0",
+  "displayName": "Everyday Bible",
+  "profiles": {
+    "development": {
+      "serverUrl": "http://localhost:3000"
+    },
+    "dev-server": {
+      "serverUrl": "http://localhost:3000"
+    },
+    "standalone": {
+      "serverUrl": "https://everyday-bible.notion-blog-proxy.workers.dev"
+    }
+  },
+  "platforms": {
+    "android": {
+      "enabled": true,
+      "packageName": "com.example.everyday_bible",
+      "versionCode": 40000,
+      "icon": "icon/launcher.png"
+    },
+    "ios": {
+      "enabled": false
+    }
+  },
+  "webview": {
+    "allowFileAccess": false,
+    "allowUniversalAccessFromFileURLs": false
+  },
+  "script": {
+    "start": "npm run dev"
+  }
+}

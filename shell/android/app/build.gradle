@@ -1,0 +1,69 @@
+// Release signing. `gyo build android --release` writes keystore.properties from
+// the GYO_ANDROID_KEYSTORE_* environment variables; it can also be created by
+// hand. storeFile is resolved relative to app/. The file is ignored by git.
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace = 'com.example.everyday_bible'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.example.everyday_bible"
+        minSdk = 24
+        targetSdk = 36
+
+        // versionCode and versionName follow gyo.config.json; `gyo build` and
+        // `gyo run` rewrite these two lines.
+        versionCode = 40000
+        versionName = "4.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                storeFile = file(keystoreProperties['storeFile'])
+                storePassword = keystoreProperties['storePassword']
+                keyAlias = keystoreProperties['keyAlias']
+                keyPassword = keystoreProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+dependencies {
+    implementation project(':gyo-bridge')
+
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.webkit:webkit:1.16.0'
+    implementation 'com.google.android.material:material:1.12.0'
+}
+
+// The plugins installed in lib/. gyo rewrites the file before every build.
+apply from: "gyo.build.gradle"
