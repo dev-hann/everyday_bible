@@ -8,6 +8,10 @@ What is not released yet goes under `## 다음 버전`, at the top. A change to 
 every user when it is deployed, and its note waits there for the next APK. To release, rename that
 heading to the tag and its one-line summary.
 
+Then push the tag. A tag on the commit that raised the web app's version starts no workflow by
+itself, because that commit's message carries `[skip ci]`: start the release with
+`gh workflow run build-shell.yml --ref v<version>` (as v4.0.0 was started).
+
 ## 다음 버전
 
 아직 없어요.
