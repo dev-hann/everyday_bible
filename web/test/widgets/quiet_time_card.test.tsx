@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { QuietTimeCard } from '../../src/widgets/quiet_time_card';
+
+const data = {
+  type: 'QT1',
+  date: '2026-12-13',
+  bibleName: '이사야(Isaiah)',
+  chapter: '49:14 - 50:3',
+  title: '손바닥에 새기신 이름',
+  summary: '네 손바닥에 새기신 이름',
+};
+
+describe('QuietTimeCard', () => {
+  it('says that the day is being read', () => {
+    render(
+      <QuietTimeCard
+        day={{ status: 'loading', data: null }}
+        onRetry={() => undefined}
+        onRead={() => undefined}
+      />
+    );
+
+    expect(screen.getByRole('status', { name: '불러오는 중' })).toBeTruthy();
+  });
+
+  it('says that the day could not be read, and offers to try again', () => {
+    const onRetry = vi.fn();
+    render(
+      <QuietTimeCard
+        day={{ status: 'failed', data: null }}
+        onRetry={onRetry}
+        onRead={() => undefined}
+      />
+    );
+
+    expect(screen.getByRole('alert').textContent).toContain('불러오지 못했어요');
+    fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the title and the passage of the day, and opens it', () => {
+    const onRead = vi.fn();
+    render(
+      <QuietTimeCard day={{ status: 'ready', data }} onRetry={() => undefined} onRead={onRead} />
+    );
+
+    expect(screen.getByText('손바닥에 새기신 이름')).toBeTruthy();
+    expect(screen.getByText('이사야(Isaiah) 49:14 - 50:3')).toBeTruthy();
+    expect(screen.getByText('네 손바닥에 새기신 이름')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /자세히 보기/ }));
+
+    expect(onRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('does without a summary', () => {
+    render(
+      <QuietTimeCard
+        day={{ status: 'ready', data: { ...data, summary: '' } }}
+        onRetry={() => undefined}
+        onRead={() => undefined}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: /자세히 보기/ }).textContent).not.toContain('  ');
+  });
+});

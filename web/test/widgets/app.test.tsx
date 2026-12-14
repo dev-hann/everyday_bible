@@ -1,0 +1,179 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BibleBook } from '../../src/model/bible';
+import { useNotifierState } from '../../src/provider/state_notifier';
+import { TestNotifier as StateNotifier } from '../helpers/test_notifier';
+import type { BibleState } from '../../src/provider/bible_notifier';
+import type { QuietTimeDashboardState } from '../../src/provider/quiet_time_dashboard_notifier';
+import type { QuietTimeState } from '../../src/provider/quiet_time_notifier';
+import type { AudioView } from '../../src/provider/audio_notifier';
+import { homePath, quietTimePath, quietTimeReadPath, settingsPath } from '../../src/utils/router';
+
+const DAY = '2026-12-13';
+
+const books = (): BibleBook[] => [
+  { index: 'GEN', name: '창세기', chapters: [{ number: 1, verses: ['태초에'] }] },
+];
+
+const day = {
+  type: 'QT1',
+  date: DAY,
+  bibleName: '창세기',
+  chapter: '1:1-31',
+  title: '하나님의 창조',
+  summary: '',
+};
+
+const bible = new StateNotifier<BibleState>({
+  status: 'ready',
+  books: books(),
+  bookIndex: 0,
+  chapterNumber: 1,
+});
+const dashboard = new StateNotifier<QuietTimeDashboardState>({
+  date: DAY,
+  days: { [DAY]: { status: 'ready', data: day } },
+});
+const reader = new StateNotifier<QuietTimeState>({
+  status: 'ready',
+  date: DAY,
+  quietTime: {
+    data: day,
+    verses: [{ chapter: 1, verse: 1, text: '태초에 하나님이 천지를 창조하시니라' }],
+  },
+});
+const audio = new StateNotifier<AudioView>({ status: 'idle', playback: null, date: null });
+const nothing = {
+  load: vi.fn(),
+  showChapter: vi.fn(),
+  select: vi.fn(),
+  retry: vi.fn(),
+  open: vi.fn(),
+  toggle: vi.fn(),
+  seek: vi.fn(),
+};
+const idle = {
+  status: 'idle',
+  version: '4.0.0',
+  support: 'native',
+  release: null,
+  percent: null,
+} as const;
+
+let App: typeof import('../../src/app').App;
+
+/** The app over the Bible read, today's Quiet Time read, nothing playing, and a version that is the newest. */
+async function loadApp(): Promise<void> {
+  vi.resetModules();
+  vi.doMock('../../src/provider/bible_notifier', () => ({
+    useBible: () => useNotifierState(bible),
+    bibleNotifier: () => nothing,
+  }));
+  vi.doMock('../../src/provider/quiet_time_dashboard_notifier', () => ({
+    useQuietTimeDashboard: () => useNotifierState(dashboard),
+    quietTimeDashboardNotifier: () => ({
+      ...nothing,
+      firstDay: () => '2025-12-13',
+      lastDay: () => DAY,
+    }),
+  }));
+  vi.doMock('../../src/provider/quiet_time_notifier', () => ({
+    useQuietTime: () => useNotifierState(reader),
+    quietTimeNotifier: () => nothing,
+  }));
+  vi.doMock('../../src/provider/audio_notifier', () => ({
+    useAudio: () => useNotifierState(audio),
+    audioNotifier: () => nothing,
+  }));
+  vi.doMock('../../src/provider/settings_notifier', () => ({
+    useSettings: () => ({ themeMode: 'dark', textSize: 'medium' }),
+    settingsNotifier: () => nothing,
+  }));
+  vi.doMock('../../src/provider/update_provider', () => ({
+    useUpdate: () => idle,
+    updateNotifier: () => nothing,
+  }));
+  vi.doMock('sonner', () => ({ Toaster: () => null, toast: { success: vi.fn(), error: vi.fn() } }));
+  ({ App } = await import('../../src/app'));
+}
+
+describe('App', () => {
+  beforeEach(async () => {
+    window.history.replaceState(null, '', homePath);
+    window.scrollTo = vi.fn();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as never;
+    Element.prototype.scrollIntoView = vi.fn();
+    await loadApp();
+  });
+
+  afterEach(() => {
+    // The next test starts at the Bible, wherever this one left the history.
+    window.history.replaceState(null, '', homePath);
+  });
+
+  it('opens on the Bible', () => {
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1, name: '창세기 1장' })).toBeTruthy();
+  });
+
+  it('shows the Quiet Time dashboard when opened at /quiet-time', () => {
+    window.history.replaceState(null, '', quietTimePath);
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Quite Time' })).toBeTruthy();
+    expect(screen.getByText('하나님의 창조')).toBeTruthy();
+  });
+
+  it('shows the settings when opened at /settings', () => {
+    window.history.replaceState(null, '', settingsPath);
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Setting' })).toBeTruthy();
+  });
+
+  it('shows a path the app does not have as the Bible', () => {
+    window.history.replaceState(null, '', '/nowhere');
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1, name: '창세기 1장' })).toBeTruthy();
+  });
+
+  it('goes from tab to tab by the tabs, each in the place of the other', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Setting' }));
+    expect(window.location.pathname).toBe(settingsPath);
+    expect(screen.getByRole('heading', { level: 1, name: 'Setting' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'QuiteTime' }));
+    expect(window.location.pathname).toBe(quietTimePath);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bible' }));
+    expect(window.location.pathname).toBe(homePath);
+    // Three tabs, one entry in the history: Back from any of them leaves the app.
+    expect(window.history.length).toBe(1);
+  });
+
+  it('reads the Quiet Time of a day, and 뒤로 returns to the dashboard', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'QuiteTime' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /자세히 보기/ }));
+    expect(window.location.pathname).toBe(quietTimeReadPath(DAY));
+    expect(screen.getByRole('heading', { level: 1, name: '하나님의 창조' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: '탭' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
+    await waitFor(() => expect(window.location.pathname).toBe(quietTimePath));
+    expect(screen.getByRole('heading', { level: 1, name: 'Quite Time' })).toBeTruthy();
+  });
+
+  it('shows the reader of a day when the app is opened on it', () => {
+    window.history.replaceState(null, '', quietTimeReadPath(DAY));
+    render(<App />);
+
+    expect(screen.getByText('태초에 하나님이 천지를 창조하시니라')).toBeTruthy();
+  });
+});
