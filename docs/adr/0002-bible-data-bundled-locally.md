@@ -1,6 +1,6 @@
 # ADR-0002: Bible data bundled locally
 
-- Status: Accepted
+- Status: Superseded by ADR-0012 (served with the web app, kept by a service worker)
 - Date: 2023 (`b732731` "Fix: bible change to db from api")
 
 ## Context

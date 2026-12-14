@@ -1,0 +1,27 @@
+# Release notes
+
+A release takes its notes from here. `build-shell.yml` looks for the section whose heading starts
+with the tag, and a tag without one is not released. What follows the tag in the heading is the
+one-line summary; the lines under the heading are the notes, written for someone who uses the app.
+
+What is not released yet goes under `## 다음 버전`, at the top. A change to the web app reaches
+every user when it is deployed, and its note waits there for the next APK. To release, rename that
+heading to the tag and its one-line summary.
+
+## 다음 버전
+
+아직 없어요.
+
+## v4.0.0 — 웹 앱으로 다시 만든 Everyday Bible
+
+앱 안이 새로워졌어요. 겉으로 달라진 것은 적어요.
+
+- **성경, 큐티, 묵상 오디오, 설정**이 그대로 있어요. 성경은 창세기부터 요한계시록까지, 책과 장을 골라 읽어요. 큐티는 달력에서 날을 고르면 그날의 제목과 본문을 보여주고, 묵상 오디오를 들을 수 있어요
+- **묵상 오디오가 화면을 끄거나 다른 앱을 써도 계속 들려요.** 알림과 잠금 화면, 헤드셋 버튼으로 멈추고 다시 재생해요
+- **성경은 처음 한 번만 받아요.** 그다음부터는 네트워크 없이도 앱이 열리고 성경을 읽어요. 큐티와 오디오는 연결이 필요해요
+- **앱이 훨씬 작아졌어요.** 설치 파일이 약 44 MB에서 약 3 MB로 줄었어요
+- 설정에서 **테마를 라이트·다크·시스템** 중에 고를 수 있어요
+- **AI 성경 해설은 이 버전에 없어요.** 잠시 빼두었어요. 저장된 대화는 3.3.1까지의 앱에만 남아 있고, 이 버전으로 올리면 앱에서 더 볼 수 없어요
+- **메모와 설정은 3.3.1까지의 앱에서 가져오지 않아요.** 이 버전은 빈 상태로 시작해요
+
+이 앱은 웹 앱을 Android 셸이 보여 주는 방식으로 만들어졌어요. 앱을 다시 설치하지 않아도 웹 앱이 고쳐지면 다음에 열 때부터 바로 반영돼요.

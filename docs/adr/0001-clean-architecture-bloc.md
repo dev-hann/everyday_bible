@@ -1,6 +1,6 @@
 # ADR-0001: Clean Architecture + bloc pattern
 
-- Status: Accepted
+- Status: Amended by ADR-0012 (the layers stay; a `StateNotifier` for a bloc)
 - Date: 2023 (project restructure, `d17cdf3`..`d48c4b0` era)
 
 ## Context

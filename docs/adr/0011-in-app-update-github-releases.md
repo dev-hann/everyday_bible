@@ -1,6 +1,6 @@
 # ADR-0011: In-app update via GitHub Releases
 
-- **Status**: Accepted
+- **Status**: Amended by ADR-0012 (the same flow, over the plugins of gyo)
 - **Date**: 2026-10-26
 
 ## Context

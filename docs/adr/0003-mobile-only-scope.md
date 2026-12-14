@@ -1,6 +1,6 @@
 # ADR-0003: Mobile-only scope
 
-- Status: Accepted
+- Status: Amended by ADR-0012 (Android only, for now)
 - Date: 2026 (`fa20f25` "Remove: desktop platforms (linux/macos/windows) & fluent_ui")
 
 ## Context

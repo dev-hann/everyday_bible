@@ -1,6 +1,6 @@
 # ADR-0005: fpdart for functional error handling
 
-- Status: Accepted
+- Status: Superseded by ADR-0012 (`Result` and `Failure` in TypeScript)
 - Date: 2024 (dartz dependency replaced by fpdart in pubspec)
 
 ## Context

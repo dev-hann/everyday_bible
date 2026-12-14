@@ -1,6 +1,6 @@
 # ADR-0007: Test suite foundation
 
-- Status: Accepted
+- Status: Superseded by ADR-0012 (Vitest; `docs/TESTING_POLICY.md`)
 - Date: 2026-10-25
 
 ## Context

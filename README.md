@@ -1,103 +1,52 @@
 # Everyday Bible
 
 <p align="center">
-<img src="https://github.com/yoehwan/everyday_bible/blob/main/assets/logo.png?raw=true" width="150" height="150" >
+  <img src="shell/icon/icon.png" width="150" height="150" alt="Everyday Bible">
 </p>
 
-Let's read `Bible` Everyday
+Read the Bible every day. **웹 앱(`web/`, React + Vite + TypeScript)을 Android 셸(`shell/`, gyo WebView)이 보여 준다.**
 
-## Getting Started
+2026-12-14까지 이 저장소는 Flutter 앱이었다. 마지막 Flutter 버전은 태그 `v3.3.1`에 있다. 그 앱은 이 저장소의
+릴리스를 확인하다가 4.0.0을 업데이트로 제시하고, 같은 패키지 이름과 같은 키로 그 위에 설치된다.
 
-```text
-git clone https://github.com/dev-hann/everyday_bible.git
-cd everyday_bible
-flutter run 
-```
+## 기능
 
-## Screen shot
+- **성경**: 66권 전체. 책과 장을 골라 읽는다(`bible.json`, Flutter 앱이 품고 있던 것과 같은 파일).
+- **큐티**: 달력에서 날을 고르면 그날의 제목과 본문. 한국성서유회 QT API를 셸의 relay가 받는다.
+- **묵상 오디오**: 그날의 묵상 음성. 앱의 플레이어가 재생해 화면을 꺼도 들린다(`@gyo-community/audio`).
+- **설정**: 테마(라이트·다크·시스템), 글자 크기 3단, 앱 버전과 업데이트.
 
-![Mobile Screen](https://github.com/yoehwan/everyday_bible/assets/54878755/98b81fd7-459d-40a6-a964-031ba1d3f988)
+AI 성경 해설은 이 버전에 없다(ADR-0012).
 
-## Technology
+## 구조
 
-* [Flutter](https://flutter.dev) (mobile only — Android / iOS)
-* [Bloc pattern](https://bloclibrary.dev/#/) for state management
-* [Clean Architecture](https://itnext.io/flutter-clean-architecture-b53ce9e19d5a) — view → bloc → use_case → repo
-* [drift](https://drift.simonbinder.eu/) (SQLite) for local storage
-* [fpdart](https://pub.dev/packages/fpdart) for functional error handling (`Either<Failure, T>`)
-* [just_audio](https://pub.dev/packages/just_audio) for audio playback
+| 경로     | 내용                                                                                  |
+|--------|-------------------------------------------------------------------------------------|
+| `web/` | 웹 앱. 화면·데이터층·테스트. [`web/README.md`](web/README.md)                             |
+| `shell/` | Android 셸(gyo). [`shell/README.md`](shell/README.md)                               |
+| `docs/` | 아키텍처·코딩 규칙·설계, 결정 기록(`adr/`). [`AGENTS.md`](AGENTS.md)가 색인이다.                  |
 
-## Development
+## 개발
 
 ```bash
-flutter pub get     # install dependencies
-flutter analyze     # lint (very_good_analysis) — must be clean
-flutter test        # run tests
+npm install --prefix web   # 처음 한 번
+npm run dev --prefix web   # 개발 서버, 포트 3000
+cd shell && gyo run        # 셸을 기기에 설치해 실행: shell/README.md
+make check                 # changeset 검사 + lint + 형식 + 타입 + 테스트 + 빌드. 커밋·푸시 전에 훅이 돈다
 ```
 
-> **Firebase setup (required to build/run):** `lib/firebase_options.dart` and
-> `android/app/google-services.json` contain API keys and are **gitignored**
-> (see `google-services.json.example` for the expected shape). Restore them
-> locally with:
->
-> ```bash
-> dart pub global activate flutterfire_cli
-> flutterfire configure
-> ```
+Node 24, JDK 17, Android SDK platform 36이 필요하다. `gyo doctor`로 확인한다.
 
-- Lint preset: [very_good_analysis](https://pub.dev/packages/very_good_analysis) — strict mode; every public member is documented.
-- CI runs analyze + test on every push/PR (`.github/workflows/ci.yml`).
-- Testing guide (conventions per layer, e2e): [`docs/testing.md`](docs/testing.md).
-- Architecture decisions are recorded in [`docs/adr/`](docs/adr/).
-- Agent/human contributor guide: [`AGENTS.md`](AGENTS.md).
+## 배포
 
-## Feature
-
-* AI Chat ( scripture-grounded explanations via Firebase AI Logic )
-* Bible
-* Quite Time
-* Memo ( 🚧 Work In Progress..)
-* Setting
-  * Dark Mode
-  * Font Size
-
-## Source Tree
-
-```text
-📁 lib
-├── 📁 data_base
-│   └── drift database (app_database.dart + generated .g.dart)
-├── 📁 model
-├── 📁 platform
-│   └── 📁 mobile
-│       ├── 📁 audio_player_view
-│       ├── 📁 bible_drawer_view
-│       ├── 📁 bible_view
-│       ├── 📁 chat_view
-│       ├── 📁 home_view
-│       ├── 📁 memo_edit_view ( 🚧 Work In Progress.. )
-│       ├── 📁 memo_view
-│       ├── 📁 quite_time_dash_board_view
-│       ├── 📁 quite_time_view
-│       └── 📁 setting_view
-├── 📁 repo
-│   ├── 📁 audio_repo
-│   ├── 📁 bible_repo
-│   ├── 📁 chat_repo
-│   ├── 📁 memo_repo
-│   ├── 📁 quite_time_repo
-│   └── 📁 setting_repo
-├── 📁 service
-├── 📁 use_case
-│   ├── 📁 audio_use_case
-│   ├── 📁 bible_use_case
-│   ├── 📁 chat_use_case
-│   ├── 📁 memo_use_case
-│   ├── 📁 quite_time_use_case
-│   └── 📁 setting_use_case
-└── 📁 widgets
-```
+- **웹 앱**: `main`에 `web/` 변경이 올라오면 GitHub Actions(`deploy-web.yml`)이 Cloudflare에 배포한다.
+  셸이 그 주소를 열므로 웹 변경은 앱을 다시 설치하지 않아도 반영된다.
+- **웹 앱의 버전**: `web/package.json`의 `version`. APK 버전과는 따로 간다. 배포되는 파일이 바뀌는 커밋에는
+  changeset(`web/.changeset/`)이 함께 들어가야 한다.
+- **앱**: `v<버전>` 태그를 밀면 GitHub Actions(`build-shell.yml`)이 릴리스 키로 서명한 APK를 그 태그의 Release로 올린다.
+  버전은 `shell/gyo.config.json`의 `version`·`versionCode`이고, 릴리즈 노트는 `RELEASE_NOTES.md`의 `## v<버전>` 절이다.
+  릴리스는 사용자의 결정이다.
 
 ## License
 
- Copyright © 2018 [Scripture Union Korea](https://www.su.or.kr/). All rights reserved.
+Copyright © 2018 [Scripture Union Korea](https://www.su.or.kr/). All rights reserved.

@@ -1,0 +1,158 @@
+# Design
+
+Visual design rules for this project. See code files for specific values.
+
+> **Boundary**: This document covers HOW things LOOK (theme, components, motion).
+
+## Design Principles
+
+1. **Content First** — a reading app: the verse and the passage own the screen, the chrome stays out of the way.
+2. **Quiet surfaces** — one accent, hairlines instead of shadows, no decoration the text does not need.
+3. **Familiarity** — what the Flutter app showed, tab by tab: Bible, Quite Time, Setting.
+4. **Accessibility** — WCAG 2.1 AA contrast, 44px touch targets, screen reader support, and the reader's own text size.
+
+## Theme Strategy
+
+The design system is shadcn/ui for React with Tailwind CSS 4, and `lucide-react` for the icons.
+
+- **shadcn/ui (Radix) with Tailwind CSS 4.** Components live in `web/src/components/ui/`, are added with the shadcn CLI (`npx shadcn@latest add <name>`) and stay as the CLI writes them (`web/components.json`), with two changes of the app's own: `slider.tsx` takes `thumbProps`, the name a screen reader gives the slider, and `sonner.tsx` follows the system's theme.
+- **Two themes, and the system's.** Tokens are the shadcn CSS variables, defined once in `web/src/index.css`: the light set on `:root`, the dark set on `.dark`. `utils/appearance.ts` puts the reader's choice on the root element (`class="dark"`, `data-theme`, `data-text-size`). The default is dark, as the Flutter app's was.
+- **A blue for what takes the reader forward.** `primary` is a blue in both themes; everything else is a cool grey. The Flutter app's theme (forui, neutral) had no accent of its own.
+- **Text size scales text and nothing else.** `:root[data-text-size='small']` sets the root font size to 80 %, `'large'` to 120 % (`medium` is the page's own). Every text is in rem and follows; every length is in pixels — `--spacing: 4px` in `@theme` — and does not. The tabs stay 56px under 크게.
+- **The system font of the device** (Noto Sans KR on Android). The Flutter app bundled two decorative fonts and used neither; they are not carried over.
+- **Touch targets of 44px:** shadcn's default button is 32px, so every interactive element is made `h-11` / `size-11` through `className`, or its hit area is made 48px with an `after:` that is larger than it looks (the chapter chips of the sheet, the thumb of the slider).
+
+## Color Rules
+
+shadcn color tokens are used throughout:
+
+| Token | Use |
+|-------|-----|
+| `primary` | the accent: the tab shown, the play button, `자세히 보기..`, the chapter the reader is on |
+| `primaryForeground` | text on primary |
+| `foreground` / `mutedForeground` | text on surfaces; a verse number, a second line, the time of the audio |
+| `muted` | the track of the slider, the field of a search, the background of a segmented control |
+| `card` | the surface of a card, of the app bar, of the tab bar, of the audio bar |
+| `background` | the page; the option chosen in a segmented control |
+| `secondary` | a chapter chip of the sheet |
+| `border` | dividers and borders: the line under a verse number |
+| `ring` | the focus ring |
+| `destructive` | error states: the icon of an error. No action at rest is in this colour |
+| `popover` | the surface of a toast and of a sheet, through the shadcn `Toaster` and `Sheet` |
+
+- The Tailwind classes of the tokens — `bg-card`, `text-muted-foreground`, `text-primary`. No raw colour values outside `web/src/index.css`.
+- **The scrim exception:** the scrim under a sheet is `bg-black/10`, as the shadcn sheet writes it.
+
+## Typography Rules
+
+- Text sizes through Tailwind (`text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`), weights `font-medium` / `font-semibold`.
+- Where each size is:
+  - `text-xl font-semibold` — the title of a day, at the top of its reader.
+  - `text-lg font-semibold` — the title of a day in its card.
+  - `text-base font-semibold` — the title of the app bar.
+  - `text-base` — a verse, the summary of a day, a row of the settings.
+  - `text-sm` — a verse number, a second line, the date and the passage of a day.
+  - `text-xs` — a tab's label, the time of the audio.
+
+Korean text rules:
+
+- Letter spacing: `0`. Hangul is a block script.
+- Line height: 1.5 for the page, `leading-relaxed` for a verse.
+- Font: the stack of `--font-sans` in `web/src/index.css` — `system-ui`, then the Korean system faces (`Apple SD Gothic Neo`, `Noto Sans KR`, `Malgun Gothic`). On Android that is Noto Sans KR.
+
+## Spacing and Layout Rules
+
+No central spacing tokens. Use raw values: Tailwind classes (`p-4`, `gap-3`).
+
+- **8pt grid** convention: multiples of 4.
+- **Minimum touch target:** 44px.
+- **Screen horizontal padding:** 16 (`px-4`).
+- **Width:** every page is at most `max-w-2xl`, centred.
+- **App bar** (`AppBar`): sticky, 56px high (`h-14`), `bg-card` with a 1px `border-b`; a back arrow (`size-11`) where there is a way back; a 44px icon button for an action; the title is plain text, never a button.
+- **Tab bar** (`BottomTabs`): fixed to the bottom, 56px high, `bg-card` with a 1px `border-t`, clear of the home indicator (`env(safe-area-inset-bottom)`); three tabs with an icon and a label, the one shown in `text-primary` and `aria-current="page"`.
+- **Corners:** every rounded corner is measured from one token, `--radius` (`0.625rem`): `rounded-lg` for a button, `rounded-xl` for a card, `rounded-full` for what is round (the play button, a chapter chip).
+- **A verse** (`VerseText`): its number over a hairline (`Separator`) in `text-sm font-semibold text-muted-foreground`, its text under it in `text-base leading-relaxed`, there to be selected and copied.
+- **The chapter sheet** (`ChapterSheet`): shadcn's `Sheet` from the left, 85 % of the width; a search field at the top; every book as a 44px row that opens its chapters; the chapters as chips (`min-h-10 min-w-11`, a 48px target).
+
+## Elevation Rules
+
+- A card is a surface (`bg-card`) with a hairline (`ring-1 ring-foreground/10`) and no shadow.
+- A sheet is a `bg-popover` panel with a hairline on its edge, no shadow, over a scrim. The audio bar is a card fixed over the bottom of the reader.
+
+## Motion Rules
+
+No central motion tokens. Use raw literals:
+
+- **Curves:** `ease-in-out`.
+- Every transition and spinner is switched off under `prefers-reduced-motion` (`motion-reduce:` utilities; a global rule in `index.css`).
+- A spinner is `LoaderCircle` with `animate-spin`, in a `role="status"` element named `불러오는 중` — the page, the card of a day, the audio bar while it prepares.
+
+## Component Library Rules
+
+Components live in `web/src/widgets/`. Flat directory.
+
+### Widget Inventory
+
+| Widget | Made of |
+|--------|---------|
+| `AppBar` | a sticky `header` (`h-14`, `bg-card`, `border-b`); `Button` ghost (`size-11`) for the back arrow, named `뒤로`; a plain `h1` title |
+| `BottomTabs` | a `nav` named `탭` with three plain `<button>`s; the one shown has `aria-current="page"` |
+| `Loading` | a `role="status"` element named `불러오는 중` with a `LoaderCircle` |
+| `ErrorStateView` | a `role="alert"` block with a Lucide icon; its retry is `Button` outline (`다시 시도`); `compact` where it sits in a card |
+| `VerseText` | a `Separator` under the number; a `<p>` of the text |
+| `ChapterSheet` | shadcn `Sheet` (left), a search field, a list of books with their chapter chips |
+| `QuietTimeCard` | a `Card`: a status while it reads, an alert with `다시 시도` when the day could not be read, or the day's title, passage and summary as one `<button>` that ends in `자세히 보기..` |
+| `AudioPlayerBar` | a `Card` with a round `Button` (`재생` / `일시정지`), shadcn `Slider` named `재생 위치`, and the time as `mm:ss / mm:ss`; an alert with `다시 시도` when the audio could not be loaded |
+| `Segmented` | a `role="radiogroup"` of plain `<button>`s with `role="radio"` and `aria-checked` |
+| `SettingsGroup` | `Separator` dividers |
+| `SettingsTile` | shadcn tokens (no list primitive); as a `button`, an `a` or a `div` |
+| `UpdateRow` | the app version row of Settings (`앱 버전`), as keek-news wrote it: a `div` with an icon, a line whose status words sit in a `role="status"` — or a new `role="alert"` for a failure — and one `Button` outline (`h-11`) whose label follows the status |
+| Calendar | shadcn `Calendar` (react-day-picker), in Korean (`date-fns/locale`), a year back from today |
+| Snackbar / toast | `Toaster` (sonner), top-centre, gone after 2500ms |
+
+### The names a screen reader hears
+
+All in Korean, each on a 44px target. A control is named by what a tap does; its icon is `aria-hidden`.
+
+- The tab bar: `Bible`, `QuiteTime`, `Setting`.
+- The Bible reader: `성경 찾기` for the sheet's button; the sheet is `성경 찾기`; a book's row is the book's name with `aria-expanded`; a chapter is `창세기 2장`, the one shown with `aria-current`; the search field is `책 찾기`.
+- The dashboard: the calendar's buttons are the day in words (`2026년 12월 14일 월요일`), its arrows `지난 달` and `다음 달`; the card of a day is one button, its text its name.
+- The reader of a day: `뒤로`.
+- The audio bar: `재생` / `일시정지`, `재생 위치` for the slider; `오디오를 불러오지 못했어요` as an alert.
+- The settings: `테마` for the group, `라이트` / `다크` / `시스템` for its options; `글자 크기`, `작게` / `보통` / `크게`; the app version row (`앱 버전`): `업데이트`, `취소`, `다시 시도`, `설치`, `설정 열기`, and what it says of a status — `확인 중…`, `최신 버전`, `v4.1.0 사용 가능`, `다운로드 중`, `다운로드 실패`, `다운로드 완료`, `설치 권한 필요`, `설치 실패`, `확인 실패`; `웹 버전`, `소스 코드`.
+- What failed: `성경을 불러오지 못했어요`, `이 날의 큐티를 불러오지 못했어요`, `큐티를 불러오지 못했어요`, and `다시 시도` with each.
+
+### Feedback
+
+- **Loading** is a spinner in a `role="status"` element (`불러오는 중`): a page while the Bible or the day is read, the card of a day, the audio bar while it prepares.
+- **An error** is said where it happened, as `role="alert"`, with a `Button` outline (`다시 시도`).
+- **Nothing to show** never comes alone: the audio bar with no length yet says `--:--`.
+- **A state that toggles** changes the control itself and says so: `재생` becomes `일시정지`.
+
+## Icon System
+
+Icons are Lucide (`lucide-react`). An icon that only decorates is `aria-hidden`. `BookOpen`, `Bookmark` and `Settings` for the tabs, as the Flutter app had them; `List` for the chapter sheet; `Play` / `Pause` for the audio; `LoaderCircle` for a spinner; `CircleAlert` for an error.
+
+## Accessibility Requirements
+
+- All interactive elements have accessible names.
+- Color is never the sole indicator of state.
+- The text size setting is the app's own, beside the system's.
+- Errors are announced (`role="alert"`), loading through `role="status"`; a segmented control is a `radiogroup`; the tab shown has `aria-current`.
+- **The chapter sheet:** `role="dialog"` with `aria-modal="true"`, named `성경 찾기`. The focus is held in it and returns on close to what had it. Back closes it before it can leave the page: it holds one history entry (`web/src/utils/use_history_back.ts`).
+
+## Reference: Code File Locations
+
+| Concern | Where |
+|---------|-------|
+| Tokens of the two themes, the text sizes | `web/src/index.css` |
+| What the reader chose, on the page | `web/src/utils/appearance.ts` |
+| shadcn configuration | `web/components.json` |
+| shadcn components | `web/src/components/ui/` |
+| App root | `web/src/app.tsx`, `web/src/main.tsx` |
+| Paths, the tabs, and navigation | `web/src/utils/router.ts` |
+| An overlay's history entry | `web/src/utils/use_history_back.ts` |
+| Providers | `web/src/provider/` |
+| Widgets | `web/src/widgets/` |
+| Pages | `web/src/pages/` |
+| The version row and the update of the app | `web/src/widgets/update_row.tsx`, `web/src/provider/update_provider.ts`; the web version row is in `web/src/pages/settings_view.tsx` |

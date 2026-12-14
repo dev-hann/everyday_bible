@@ -1,6 +1,6 @@
 # ADR-0006: very_good_analysis strict preset + API doc policy
 
-- Status: Accepted
+- Status: Superseded by ADR-0012 (ESLint, Prettier, `tsc` strict)
 - Date: 2026-10-25
 
 ## Context
