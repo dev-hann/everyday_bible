@@ -25,8 +25,15 @@ export function QuietTimeDashboardView({ onRead, ...tabs }: QuietTimeDashboardVi
   return (
     <div className="flex min-h-dvh flex-col">
       <AppBar title="Quite Time" />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-4 pb-[calc(80px+env(safe-area-inset-bottom))]">
         <Calendar
+          // The grid fills the width, so that a day is 44px and more to the finger; the arrows and the caption as well.
+          className="[--cell-size:--spacing(11)]"
+          classNames={{
+            root: 'w-full',
+            weekday:
+              'flex-1 rounded-(--cell-radius) text-center text-[0.8rem] font-normal text-muted-foreground select-none',
+          }}
           mode="single"
           locale={ko}
           selected={parseISO(date)}
