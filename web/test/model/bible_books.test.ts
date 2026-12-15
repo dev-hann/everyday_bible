@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseBible } from '../../src/model/bible';
-import { ALSO_CALLED, bookIsFound, findBooks } from '../../src/model/bible_books';
+import { ALSO_CALLED, bookIsFound, bookOfPassage, findBooks } from '../../src/model/bible_books';
 
 const books = () =>
   parseBible({
@@ -59,5 +59,24 @@ describe('ALSO_CALLED', () => {
       expect(names.length).toBeGreaterThan(0);
       expect(names.every((name) => name.trim() !== '')).toBe(true);
     }
+  });
+});
+
+describe('bookOfPassage', () => {
+  it('is the book the API names, in Korean, or in English where the Bible names it otherwise', () => {
+    // The Bible the app ships names it 요한일서; the API says 요한1서(1 John).
+    expect(bookOfPassage(books(), '요한1서(1 John)', 99, 1)).toBe(2);
+    expect(bookOfPassage(books(), '요한복음(John)', null, 1)).toBe(3);
+    expect(bookOfPassage(books(), '아가(Song of Solomon)', null, 1)).toBe(0);
+    expect(bookOfPassage(books(), '고린도전서', null, 1)).toBe(1);
+  });
+
+  it('is the book the API numbers where it names none the Bible has, and nothing for neither', () => {
+    expect(bookOfPassage(books(), '어떤 책(Some Book)', 4, 1)).toBe(3);
+
+    // Every book here has one chapter: a passage in a second chapter is in none of them.
+    expect(bookOfPassage(books(), '어떤 책(Some Book)', 4, 2)).toBeNull();
+    expect(bookOfPassage(books(), '어떤 책(Some Book)', null, 1)).toBeNull();
+    expect(bookOfPassage(books(), '어떤 책(Some Book)', 99, 1)).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 import {
+  bookCodeOf,
   parseQuietTimeData,
   parseQuietTimeVerses,
   type QuietTime,
@@ -31,7 +32,11 @@ export class QuietTimeImpl implements QuietTimeRepo {
       this.answer('BodyMatterDetail', date),
       this.answer('BodyBible', date),
     ]);
-    return { data: parseQuietTimeData(data), verses: parseQuietTimeVerses(verses) };
+    return {
+      data: parseQuietTimeData(data),
+      bookCode: bookCodeOf(verses),
+      verses: parseQuietTimeVerses(verses),
+    };
   }
 
   /** What the API answered at `path` about `date`, as JSON. */

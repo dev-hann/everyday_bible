@@ -89,7 +89,7 @@ State lives in a notifier class; React only displays it.
 | `BibleNotifier` | The books, the chapter shown, and the verse the reader is on — kept from one opening of the app to the next, out of the state, since it changes with every scroll and nothing shows it; reads the Bible when it is made, and opens where the reader was; every verse can be searched (`verseIndex()`, made when first asked), and the reader can be taken to one (`showVerse`) | `useBible()` |
 | `QuietTimeDashboardNotifier` | The day chosen on the tab, and every day read so far | `useQuietTimeDashboard()` |
 | `ReadingRecordNotifier` | The days whose Quiet Time was read; the reader of a day notes its day, once | `useReadingRecord()` |
-| `QuietTimeNotifier` | One day's Quiet Time with its passage | `useQuietTime(date)` |
+| `QuietTimeNotifier` | One day's Quiet Time with its passage, and the book the API numbers it (`bookCode`); `passageStart` says where the passage begins in the Bible, by the book's name as the API gives it and then by its number | `useQuietTime(date)` |
 | `AudioNotifier` | The one player of the app: the meditation loaded and where its playback is | `useAudio()` |
 | `UpdateNotifier` | What the version row of Settings says. Looks on GitHub when Settings opens | `useUpdate()` |
 
@@ -108,7 +108,7 @@ State lives in a notifier class; React only displays it.
 
 1. **One component per page file**: `BibleView`, `QuietTimeDashboardView`, `QuietTimeView`, `SettingsView`.
 2. **A tab page's props are the ways to the other tabs** (`TabProps`: `onOpenBible`, `onOpenQuietTime`, `onOpenSettings`), which `app.tsx` gives it.
-3. **Routing is `utils/router.ts` and `app.tsx`.** The paths are `/` (the Bible), `/quiet-time` (the dashboard), `/quiet-time/<date>` (the reader of a day) and `/settings`. A path the app does not have shows the Bible.
+3. **Routing is `utils/router.ts` and `app.tsx`.** The paths are `/` (the Bible), `/quiet-time` (the dashboard), `/quiet-time/<date>` (the reader of a day) and `/settings`. A path the app does not have shows the Bible. From the reader of a day, `성경에서 보기` goes to the Bible by `navigate`, so that Back returns to the passage.
 
 ### The Tabs
 

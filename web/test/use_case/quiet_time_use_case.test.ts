@@ -33,7 +33,7 @@ describe('QuietTimeUseCase', () => {
 
   it('asks the repository for the day with its passage', async () => {
     const stub = repo();
-    const quietTime: QuietTime = { data: data(), verses: [] };
+    const quietTime: QuietTime = { data: data(), verses: [], bookCode: null };
     stub.getQuietTime.mockResolvedValue(quietTime);
 
     const result = await new QuietTimeUseCase(stub satisfies QuietTimeRepo).quietTime('2026-12-13');

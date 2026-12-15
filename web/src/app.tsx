@@ -31,7 +31,12 @@ function Page({ pathname }: { pathname: string }) {
     onOpenSettings: () => replace(settingsPath),
   };
   const quietTimeDate = quietTimeDateOf(pathname);
-  if (quietTimeDate !== null) return <QuietTimeView date={quietTimeDate} onBack={goBack} />;
+  if (quietTimeDate !== null) {
+    // The Bible takes the place of the reader in the history: Back there returns to the passage.
+    return (
+      <QuietTimeView date={quietTimeDate} onBack={goBack} onOpenBible={() => navigate(homePath)} />
+    );
+  }
   if (pathname === quietTimePath) {
     return (
       <QuietTimeDashboardView {...tabs} onRead={(date) => navigate(quietTimeReadPath(date))} />

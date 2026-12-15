@@ -1,4 +1,8 @@
 import { useEffect } from 'react';
+import { BookOpen } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { passageStart } from '../model/quiet_time';
+import { bibleNotifier, useBible } from '../provider/bible_notifier';
 import { AppBar } from '../widgets/app_bar';
 import { AudioPlayerBar } from '../widgets/audio_player_bar';
 import { ErrorStateView } from '../widgets/error_state_view';
@@ -13,11 +17,16 @@ interface QuietTimeViewProps {
   /** The day shown, as `2026-12-13`. */
   date: string;
   onBack: () => void;
+  /** Opens the Bible, where the passage of the day has been gone to ahead of it. */
+  onOpenBible: () => void;
 }
 
-/** The Quiet Time of one day: its day and passage, its title and summary, its verses, and the meditation audio under them. */
-export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
+/** The Quiet Time of one day: its day and passage, its title and summary, its verses, the way to the passage in the Bible, and the meditation audio under them. */
+export function QuietTimeView({ date, onBack, onOpenBible }: QuietTimeViewProps) {
   const { status, quietTime } = useQuietTime(date);
+  const bible = useBible();
+  // Where the passage begins in the Bible, once the Bible says it has it.
+  const start = quietTime === null ? null : passageStart(bible.books, quietTime);
   const reader = quietTimeNotifier(date);
   const audio = useAudio();
   const player = audioNotifier();
@@ -60,6 +69,22 @@ export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
                 <VerseText key={at} number={verse.verse} text={verse.text} />
               ))}
             </div>
+            {start !== null && (
+              <div className="pt-8">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-full"
+                  onClick={() => {
+                    bibleNotifier().showVerse(start);
+                    onOpenBible();
+                  }}
+                >
+                  <BookOpen aria-hidden="true" />
+                  성경에서 보기
+                </Button>
+              </div>
+            )}
           </>
         )}
       </main>
