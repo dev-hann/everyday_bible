@@ -37,6 +37,21 @@ describe('WeekStrip', () => {
     ).toBe('false');
   });
 
+  it('marks the days read, and says so', () => {
+    render(
+      <WeekStrip
+        days={DAYS}
+        selected={DAYS[4]}
+        today={DAYS[4]}
+        read={[DAYS[2], DAYS[3]]}
+        onSelect={() => undefined}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: '12월 11일 금요일, 읽음' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '12월 13일 일요일' })).toBeTruthy();
+  });
+
   it('gives the day tapped, as a day is written', () => {
     const onSelect = vi.fn();
     render(<WeekStrip days={DAYS} selected={DAYS[4]} today={DAYS[4]} onSelect={onSelect} />);

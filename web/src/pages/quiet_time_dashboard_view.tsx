@@ -4,6 +4,7 @@ import { endOfDay, parseISO, startOfDay } from 'date-fns';
 import { ko } from 'date-fns/locale';
 import { cn } from 'cn';
 import { Calendar } from '../components/ui/calendar';
+import { isRead, streakOf } from '../model/reading_record';
 import { AppBar } from '../widgets/app_bar';
 import { BottomTabs } from '../widgets/bottom_tabs';
 import { QuietTimeCard } from '../widgets/quiet_time_card';
@@ -12,6 +13,7 @@ import {
   quietTimeDashboardNotifier,
   useQuietTimeDashboard,
 } from '../provider/quiet_time_dashboard_notifier';
+import { useReadingRecord } from '../provider/reading_record_notifier';
 import { localDateOf, shiftDate } from '../utils/local_date';
 import type { TabProps } from './bible_view';
 
@@ -24,9 +26,11 @@ interface QuietTimeDashboardViewProps extends TabProps {
 export function QuietTimeDashboardView({ onRead, ...tabs }: QuietTimeDashboardViewProps) {
   const dashboard = quietTimeDashboardNotifier();
   const { date, days } = useQuietTimeDashboard();
+  const read = useReadingRecord().days;
   const day = days[date];
   const [calendarOpen, setCalendarOpen] = useState(false);
   const today = dashboard.lastDay();
+  const streak = streakOf(read, today);
   const week = Array.from({ length: 7 }, (_, at) => shiftDate(today, at - 6)).filter(
     (day) => day >= dashboard.firstDay()
   );
@@ -36,14 +40,28 @@ export function QuietTimeDashboardView({ onRead, ...tabs }: QuietTimeDashboardVi
       <AppBar title="Quiet Time" />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-4 pb-[calc(88px+env(safe-area-inset-bottom))]">
         {day !== undefined && (
-          <QuietTimeCard day={day} onRetry={() => dashboard.retry()} onRead={() => onRead(date)} />
+          <QuietTimeCard
+            day={day}
+            read={isRead(read, date)}
+            onRetry={() => dashboard.retry()}
+            onRead={() => onRead(date)}
+          />
         )}
-        <WeekStrip
-          days={week}
-          selected={date}
-          today={today}
-          onSelect={(day) => dashboard.select(day)}
-        />
+        <div className="flex flex-col gap-2">
+          <WeekStrip
+            days={week}
+            selected={date}
+            today={today}
+            read={read}
+            onSelect={(day) => dashboard.select(day)}
+          />
+          {/* Said from two days on: one day is no streak. */}
+          {streak > 1 && (
+            <p className="text-center text-sm text-muted-foreground">
+              {streak}일 연속으로 읽었어요
+            </p>
+          )}
+        </div>
         <div>
           <button
             type="button"
@@ -81,6 +99,11 @@ export function QuietTimeDashboardView({ onRead, ...tabs }: QuietTimeDashboardVi
                 after: endOfDay(parseISO(today)),
               }}
               labels={{ labelPrevious: () => '지난 달', labelNext: () => '다음 달' }}
+              // The days read have a dot under their number, in the colour of the number.
+              modifiers={{ read: (day) => isRead(read, localDateOf(day)) }}
+              modifiersClassNames={{
+                read: 'relative after:absolute after:bottom-1 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-current',
+              }}
               onDayClick={(day) => dashboard.select(localDateOf(day))}
             />
           )}

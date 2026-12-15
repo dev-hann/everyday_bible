@@ -6,12 +6,14 @@ import { SystemBars } from '@gyo-community/system-bars';
 import { AudioImpl } from '../repository/audio/audio_impl';
 import { BibleImpl } from '../repository/bible/bible_impl';
 import { QuietTimeImpl } from '../repository/quiet_time/quiet_time_impl';
+import { ReadingRecordImpl } from '../repository/reading_record/reading_record_impl';
 import { SettingImpl } from '../repository/setting/setting_impl';
 import { SystemBarsImpl } from '../repository/system_bars/system_bars_impl';
 import { UpdateImpl } from '../repository/update/update_impl';
 import { AudioUseCase } from '../use_case/audio_use_case';
 import { BibleUseCase } from '../use_case/bible_use_case';
 import { QuietTimeUseCase } from '../use_case/quiet_time_use_case';
+import { ReadingRecordUseCase } from '../use_case/reading_record_use_case';
 import { SettingUseCase } from '../use_case/setting_use_case';
 import { SystemBarsUseCase } from '../use_case/system_bars_use_case';
 import { UpdateUseCase } from '../use_case/update_use_case';
@@ -70,6 +72,16 @@ let settings: SettingUseCase | undefined;
 export function settingUseCase(): SettingUseCase {
   settings ??= new SettingUseCase(new SettingImpl(new BrowserLocalStorageService()));
   return settings;
+}
+
+let readingRecord: ReadingRecordUseCase | undefined;
+
+/** The one record of the days read, made the first time a day is read or the Quiet Time tab is shown. */
+export function readingRecordUseCase(): ReadingRecordUseCase {
+  readingRecord ??= new ReadingRecordUseCase(
+    new ReadingRecordImpl(new BrowserLocalStorageService())
+  );
+  return readingRecord;
 }
 
 let systemBars: SystemBarsUseCase | undefined;

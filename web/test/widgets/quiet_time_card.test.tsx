@@ -61,6 +61,28 @@ describe('QuietTimeCard', () => {
     expect(onRead).toHaveBeenCalledTimes(1);
   });
 
+  it('says that the day was read, when it was', () => {
+    const { rerender } = render(
+      <QuietTimeCard
+        day={{ status: 'ready', data }}
+        onRetry={() => undefined}
+        onRead={() => undefined}
+      />
+    );
+    expect(screen.queryByText('읽음')).toBeNull();
+
+    rerender(
+      <QuietTimeCard
+        day={{ status: 'ready', data }}
+        read
+        onRetry={() => undefined}
+        onRead={() => undefined}
+      />
+    );
+
+    expect(screen.getByText('읽음')).toBeTruthy();
+  });
+
   it('does without a summary', () => {
     render(
       <QuietTimeCard

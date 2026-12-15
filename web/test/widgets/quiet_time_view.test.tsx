@@ -39,6 +39,7 @@ class FakeAudio extends StateNotifier<AudioView> {
 
 let QuietTimeView: typeof import('../../src/pages/quiet_time_view').QuietTimeView;
 let reader: FakeReader;
+const markRead = vi.fn();
 const retry = vi.fn();
 const open = vi.fn(async () => undefined);
 const toggle = vi.fn();
@@ -55,6 +56,9 @@ async function loadView(state: QuietTimeState, audio: AudioView): Promise<void> 
   vi.doMock('../../src/provider/audio_notifier', () => ({
     useAudio: () => useNotifierState(player),
     audioNotifier: () => ({ open, toggle, seek }),
+  }));
+  vi.doMock('../../src/provider/reading_record_notifier', () => ({
+    readingRecordNotifier: () => ({ markRead }),
   }));
   ({ QuietTimeView } = await import('../../src/pages/quiet_time_view'));
 }
@@ -109,6 +113,25 @@ describe('QuietTimeView', () => {
     expect(screen.getByRole('heading', { level: 2, name: '하나님의 창조' })).toBeTruthy();
     expect(screen.getByText('12월 13일 일요일 · 창세기 1:1-31')).toBeTruthy();
     expect(screen.getByText('태초에 하나님이 천지를 창조하시니라')).toBeTruthy();
+  });
+
+  it('notes the day as read once its Quiet Time is on the page, and not before or without it', async () => {
+    const audio = { status: 'idle', playback: null, date: null } as AudioView;
+
+    await loadView({ status: 'loading', date: DAY, quietTime: null }, audio);
+    const { unmount } = render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+    expect(markRead).not.toHaveBeenCalled();
+    unmount();
+
+    await loadView({ status: 'failed', date: DAY, quietTime: null }, audio);
+    const failed = render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+    expect(markRead).not.toHaveBeenCalled();
+    failed.unmount();
+
+    await loadView({ status: 'ready', date: DAY, quietTime }, audio);
+    render(<QuietTimeView date={DAY} onBack={() => undefined} />);
+
+    expect(markRead).toHaveBeenCalledExactlyOnceWith(DAY);
   });
 
   it('prepares the meditation of the day once the day is read, named after its title', async () => {
