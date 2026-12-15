@@ -122,7 +122,7 @@ describe('App', () => {
     window.history.replaceState(null, '', quietTimePath);
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Quite Time' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Quiet Time' })).toBeTruthy();
     expect(screen.getByText('하나님의 창조')).toBeTruthy();
   });
 
@@ -130,7 +130,7 @@ describe('App', () => {
     window.history.replaceState(null, '', settingsPath);
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Setting' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
   });
 
   it('shows a path the app does not have as the Bible', () => {
@@ -143,11 +143,11 @@ describe('App', () => {
   it('goes from tab to tab by the tabs, each in the place of the other', () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Setting' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(window.location.pathname).toBe(settingsPath);
-    expect(screen.getByRole('heading', { level: 1, name: 'Setting' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'QuiteTime' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quiet Time' }));
     expect(window.location.pathname).toBe(quietTimePath);
 
     fireEvent.click(screen.getByRole('button', { name: 'Bible' }));
@@ -158,7 +158,7 @@ describe('App', () => {
 
   it('reads the Quiet Time of a day, and 뒤로 returns to the dashboard', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'QuiteTime' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Quiet Time' }));
 
     fireEvent.click(screen.getByRole('button', { name: /자세히 보기/ }));
     expect(window.location.pathname).toBe(quietTimeReadPath(DAY));
@@ -167,7 +167,7 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
     await waitFor(() => expect(window.location.pathname).toBe(quietTimePath));
-    expect(screen.getByRole('heading', { level: 1, name: 'Quite Time' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Quiet Time' })).toBeTruthy();
   });
 
   it('shows the reader of a day when the app is opened on it', () => {

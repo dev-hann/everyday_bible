@@ -23,6 +23,11 @@ export default defineConfig({
         // The Bible is 4.5 MB of JSON: more than Workbox keeps by default.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',
+        // The app registers the worker itself (injectRegister: false), which is why the plugin does
+        // not set these: without them a new worker waits for the app to close, and the start after
+        // a deploy shows the old web app until the next one.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

@@ -34,7 +34,7 @@ web/test/                   # the same folders as web/src/, plus fixtures/ and h
 
 The tests of the pages and of `app.tsx` are in `web/test/widgets/`, beside the tests of the widgets they are made of. `web/src/components/` and `web/src/lib/` have no tests.
 
-The feature is named `quiet_time` in files and `QuietTime…` in identifiers, after the API's own name; the tab is labelled `Quite Time`, as the Flutter app labelled it.
+The feature is named `quiet_time` in files and `QuietTime…` in identifiers, after the API's own name; the tab is labelled `Quiet Time`.
 
 ---
 

@@ -11,8 +11,8 @@ const TABS: readonly {
   open: 'onOpenBible' | 'onOpenQuietTime' | 'onOpenSettings';
 }[] = [
   { id: 'bible', label: 'Bible', icon: BookOpen, open: 'onOpenBible' },
-  { id: 'quiet-time', label: 'QuiteTime', icon: Bookmark, open: 'onOpenQuietTime' },
-  { id: 'settings', label: 'Setting', icon: Settings, open: 'onOpenSettings' },
+  { id: 'quiet-time', label: 'Quiet Time', icon: Bookmark, open: 'onOpenQuietTime' },
+  { id: 'settings', label: 'Settings', icon: Settings, open: 'onOpenSettings' },
 ];
 
 interface BottomTabsProps {

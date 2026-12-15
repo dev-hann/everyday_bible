@@ -28,7 +28,7 @@ export function SettingsView(tabs: TabProps) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <AppBar title="Setting" />
+      <AppBar title="Settings" />
       <main className="mx-auto w-full max-w-2xl flex-1 pb-[calc(80px+env(safe-area-inset-bottom))]">
         <SettingsGroup title="화면">
           <SettingsTile
