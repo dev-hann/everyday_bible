@@ -8,6 +8,7 @@ import {
   navigate,
   scrollPositionOf,
   settingsPath,
+  setScrollPosition,
   usePathname,
 } from '../../src/utils/router';
 
@@ -58,6 +59,12 @@ describe('router', () => {
     expect(scrollPositionOf(settingsPath)).toBe(480);
     expect(scrollPositionOf(homePath)).toBe(0);
     scrollY.mockRestore();
+  });
+
+  it('takes where a page is to open from the page itself', () => {
+    setScrollPosition(homePath, 936);
+
+    expect(scrollPositionOf(homePath)).toBe(936);
   });
 
   it('follows Back', async () => {

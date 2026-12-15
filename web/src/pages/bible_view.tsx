@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { chapterAfter, chapterBefore, type ChapterPlace } from '../model/bible';
 import { Button } from '../components/ui/button';
@@ -9,6 +9,7 @@ import { ErrorStateView } from '../widgets/error_state_view';
 import { Loading } from '../widgets/loading';
 import { BottomTabs } from '../widgets/bottom_tabs';
 import { VerseText } from '../widgets/verse_text';
+import { homePath, setScrollPosition } from '../utils/router';
 
 /** What a tab needs to open the other tabs. */
 export interface TabProps {
@@ -17,14 +18,31 @@ export interface TabProps {
   onOpenSettings: () => void;
 }
 
+/** The app bar over the verses, 56px high, and the air a verse comes back under it with. */
+const BAR = 56;
+const AIR = 8;
+
+/**
+ * The verse the reader is on: the first that begins under the app bar, so that it is read from its
+ * start. The last verse when every verse has begun above the bar.
+ */
+function firstInView(verses: HTMLElement): number {
+  for (let at = 0; at < verses.children.length; at++) {
+    if ((verses.children[at] as HTMLElement).getBoundingClientRect().top >= BAR) return at + 1;
+  }
+  return verses.children.length;
+}
+
 /** The Bible reader: one chapter, the chapters around it, and the way to every other. */
 export function BibleView(tabs: TabProps) {
   const bible = useBible();
   const notifier = bibleNotifier();
   const [picking, setPicking] = useState(false);
-  const book = bible.books[bible.bookIndex];
-  const chapter = book?.chapters[bible.chapterNumber - 1];
-  const shown: ChapterPlace = { bookIndex: bible.bookIndex, chapterNumber: bible.chapterNumber };
+  const verses = useRef<HTMLDivElement>(null);
+  const { bookIndex, chapterNumber } = bible;
+  const book = bible.books[bookIndex];
+  const chapter = book?.chapters[chapterNumber - 1];
+  const shown: ChapterPlace = { bookIndex, chapterNumber };
   const ready = bible.status === 'ready' && book !== undefined && chapter !== undefined;
   const before = ready ? chapterBefore(bible.books, shown) : null;
   const after = ready ? chapterAfter(bible.books, shown) : null;
@@ -32,8 +50,36 @@ export function BibleView(tabs: TabProps) {
   // Another chapter is read from its first verse, wherever this one was read to.
   const show = (place: ChapterPlace): void => {
     notifier.showChapter(place.bookIndex, place.chapterNumber);
-    window.scrollTo(0, 0);
   };
+
+  // The chapter opens where the reader is in it: under the verse they were on, or at its top for its
+  // first verse. `App` scrolls a page to where it was left once its parts have run their own effects,
+  // so that scroll is told where this one went.
+  useLayoutEffect(() => {
+    if (!ready) return;
+    const verse = notifier.verseAt();
+    const element = verses.current?.children.item(verse - 1);
+    // Where the verse is in the page; the first verse of a chapter is the top of the page.
+    const top =
+      verse > 1 && element instanceof HTMLElement
+        ? element.getBoundingClientRect().top + window.scrollY
+        : BAR + AIR;
+    const offset = Math.max(0, top - BAR - AIR);
+    setScrollPosition(homePath, offset);
+    window.scrollTo(0, offset);
+  }, [ready, notifier, bookIndex, chapterNumber]);
+
+  // The verse in view is where the reader is, told as they go: it is what is kept, and where the chapter
+  // opens again. Only a scroll moves the reader on — a chapter shown, or a verse gone to, is told by the
+  // notifier itself — and a page that is gone has no verses left to read the place from.
+  useEffect(() => {
+    if (!ready) return;
+    const onScroll = (): void => {
+      if (verses.current !== null) notifier.readTo(firstInView(verses.current));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [ready, notifier]);
 
   return (
     <>
@@ -87,7 +133,7 @@ export function BibleView(tabs: TabProps) {
           <ErrorStateView message="성경을 불러오지 못했어요" onRetry={() => void notifier.load()} />
         )}
         {ready && (
-          <div>
+          <div ref={verses}>
             {chapter.verses.map((verse, at) => (
               <VerseText key={at} number={at + 1} text={verse} />
             ))}

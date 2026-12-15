@@ -5,6 +5,7 @@ import { Downloader, Http } from '@gyo-community/http';
 import { SystemBars } from '@gyo-community/system-bars';
 import { AudioImpl } from '../repository/audio/audio_impl';
 import { BibleImpl } from '../repository/bible/bible_impl';
+import { BiblePlaceImpl } from '../repository/bible_place/bible_place_impl';
 import { QuietTimeImpl } from '../repository/quiet_time/quiet_time_impl';
 import { ReadingRecordImpl } from '../repository/reading_record/reading_record_impl';
 import { SettingImpl } from '../repository/setting/setting_impl';
@@ -12,6 +13,7 @@ import { SystemBarsImpl } from '../repository/system_bars/system_bars_impl';
 import { UpdateImpl } from '../repository/update/update_impl';
 import { AudioUseCase } from '../use_case/audio_use_case';
 import { BibleUseCase } from '../use_case/bible_use_case';
+import { BiblePlaceUseCase } from '../use_case/bible_place_use_case';
 import { QuietTimeUseCase } from '../use_case/quiet_time_use_case';
 import { ReadingRecordUseCase } from '../use_case/reading_record_use_case';
 import { SettingUseCase } from '../use_case/setting_use_case';
@@ -64,6 +66,14 @@ let bible: BibleUseCase | undefined;
 export function bibleUseCase(): BibleUseCase {
   bible ??= new BibleUseCase(new BibleImpl());
   return bible;
+}
+
+let biblePlace: BiblePlaceUseCase | undefined;
+
+/** The one place of the Bible reader, made with the Bible use case. */
+export function biblePlaceUseCase(): BiblePlaceUseCase {
+  biblePlace ??= new BiblePlaceUseCase(new BiblePlaceImpl(new BrowserLocalStorageService()));
+  return biblePlace;
 }
 
 let settings: SettingUseCase | undefined;

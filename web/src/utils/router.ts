@@ -30,10 +30,15 @@ export function scrollPositionOf(path: string): number | undefined {
   return scrollPositions.get(path);
 }
 
+/** Puts where `path` is to open, for a page that opens where the reader was and not where the page was left. */
+export function setScrollPosition(path: string, offset: number): void {
+  scrollPositions.set(path, offset);
+}
+
 /** Opens `to`. The page it leaves stays in the history, so Back returns to it where it was. */
 export function navigate(to: string): void {
   if (currentPath() === to) return;
-  scrollPositions.set(currentPath(), window.scrollY);
+  setScrollPosition(currentPath(), window.scrollY);
   window.history.pushState(null, '', to);
   notify();
 }
