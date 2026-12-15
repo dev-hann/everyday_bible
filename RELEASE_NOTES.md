@@ -12,7 +12,7 @@ Then push the tag. A tag on the commit that raised the web app's version starts 
 itself, because that commit's message carries `[skip ci]`: start the release with
 `gh workflow run build-shell.yml --ref v<version>` (as v4.0.0 was started).
 
-## 다음 버전
+## v4.1.0 — 책처럼 읽히는 성경, 새로워진 큐티
 
 앱이 새로워졌어요. 성경은 책처럼 읽히고, 큐티는 오늘 것부터 바로 열려요.
 
