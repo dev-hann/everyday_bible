@@ -5,6 +5,7 @@ import { ErrorStateView } from '../widgets/error_state_view';
 import { Loading } from '../widgets/loading';
 import { VerseText } from '../widgets/verse_text';
 import { audioNotifier, useAudio } from '../provider/audio_notifier';
+import { readingRecordNotifier } from '../provider/reading_record_notifier';
 import { quietTimeNotifier, useQuietTime } from '../provider/quiet_time_notifier';
 import { dayLabel } from '../utils/date_label';
 
@@ -20,12 +21,18 @@ export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
   const reader = quietTimeNotifier(date);
   const audio = useAudio();
   const player = audioNotifier();
+  const record = readingRecordNotifier();
   const data = quietTime?.data;
 
   // The meditation of the day is prepared as soon as the day is read: its title names it.
   useEffect(() => {
     if (data !== undefined) void player.open(date, data.title);
   }, [date, data, player]);
+
+  // The day is read once its Quiet Time is on the page: a day that could not be read is not.
+  useEffect(() => {
+    if (quietTime !== null) record.markRead(date);
+  }, [date, quietTime, record]);
 
   return (
     <>

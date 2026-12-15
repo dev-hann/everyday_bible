@@ -30,6 +30,7 @@ let QuietTimeDashboardView: typeof import('../../src/pages/quiet_time_dashboard_
 let dashboard: FakeDashboard;
 const select = vi.fn();
 const retry = vi.fn();
+let read: readonly string[] = [];
 
 async function loadView(state: QuietTimeDashboardState): Promise<void> {
   vi.resetModules();
@@ -42,6 +43,9 @@ async function loadView(state: QuietTimeDashboardState): Promise<void> {
       firstDay: () => '2025-12-13',
       lastDay: () => TODAY,
     }),
+  }));
+  vi.doMock('../../src/provider/reading_record_notifier', () => ({
+    useReadingRecord: () => ({ days: read }),
   }));
   ({ QuietTimeDashboardView } = await import('../../src/pages/quiet_time_dashboard_view'));
 }
@@ -66,6 +70,27 @@ describe('QuietTimeDashboardView', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Quiet Time' })).toBeTruthy();
     expect(screen.getByRole('group', { name: '최근 7일' })).toBeTruthy();
     expect(screen.getByRole('navigation', { name: '탭' })).toBeTruthy();
+  });
+
+  it('says that the day was read, and how many days in a row', async () => {
+    read = [TODAY, '2026-12-12', '2026-12-11'];
+    await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
+    show();
+
+    expect(screen.getByText('읽음')).toBeTruthy();
+    expect(screen.getByText('3일 연속으로 읽었어요')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '12월 12일 토요일, 읽음' })).toBeTruthy();
+    read = [];
+  });
+
+  it('says nothing of a streak of one day', async () => {
+    read = [TODAY];
+    await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
+    show();
+
+    expect(screen.getByText('읽음')).toBeTruthy();
+    expect(screen.queryByText(/연속으로/)).toBeNull();
+    read = [];
   });
 
   it('keeps the calendar until it is asked for', async () => {

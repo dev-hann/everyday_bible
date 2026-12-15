@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Skeleton } from '../components/ui/skeleton';
@@ -10,10 +10,12 @@ interface QuietTimeCardProps {
   onRetry: () => void;
   /** Opens the Quiet Time of the day. */
   onRead: () => void;
+  /** Whether the Quiet Time of the day was read. */
+  read?: boolean;
 }
 
 /** The card of a day at the top of its tab: the day and its passage, its title and its summary, and the way into it. */
-export function QuietTimeCard({ day, onRetry, onRead }: QuietTimeCardProps) {
+export function QuietTimeCard({ day, onRetry, onRead, read = false }: QuietTimeCardProps) {
   if (day.status === 'loading') {
     return (
       <Card className="gap-0 py-0">
@@ -44,9 +46,17 @@ export function QuietTimeCard({ day, onRetry, onRead }: QuietTimeCardProps) {
   return (
     <Card className="gap-0 py-0">
       <CardContent className="flex flex-col items-start gap-3 p-5">
-        <p className="text-sm text-muted-foreground">
-          {dayLabel(date)} · {bibleName} {chapter}
-        </p>
+        <div className="flex w-full items-start justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            {dayLabel(date)} · {bibleName} {chapter}
+          </p>
+          {read && (
+            <p className="flex shrink-0 items-center gap-1 text-sm text-primary">
+              <Check aria-hidden="true" className="size-4" />
+              읽음
+            </p>
+          )}
+        </div>
         <h2 className="text-2xl leading-snug font-semibold">{title}</h2>
         {summary && <p className="text-base leading-relaxed text-muted-foreground">{summary}</p>}
         <Button type="button" className="mt-1 h-11 rounded-full px-5" onClick={onRead}>

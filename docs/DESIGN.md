@@ -54,7 +54,7 @@ shadcn color tokens are used throughout:
   - `text-lg` — a verse (`1.125rem`, the utility `font-reading`), which follows the text size.
   - `text-base font-semibold` — the title of an app bar.
   - `text-base` — the summary of a day, a row of the settings.
-  - `text-sm` — a verse number (0.65em of the verse, never under 10px), a second line, the day and the passage of a day.
+  - `text-sm` — a verse number (0.65em of the verse, never under 10px), a second line, the day and the passage of a day, `읽음` beside them when the day was read, the days in a row.
   - `text-xs` — a tab's label, the time of the audio: both follow the text size and stay at 11px at least (`text-[length:max(0.75rem,11px)]`), as smaller than that does not read.
 
 Korean text rules:
@@ -89,7 +89,7 @@ No central spacing tokens. Use raw values: Tailwind classes (`p-4`, `gap-3`).
 - **Corners:** every rounded corner is measured from one token, `--radius` (`0.625rem`): `rounded-lg` for a button, `rounded-xl` for a card, `rounded-2xl` for a day on the week strip, `rounded-full` for what is round (the play button, the `읽기` button, a chapter chip, the search field of the sheet).
 - **A verse** (`VerseText`): a `<p class="verse font-reading">`, its number a small raised span before the text (`align-super`, 0.65em, `select-none`), the text after it, there to be selected and copied.
 - **The chapter sheet** (`ChapterSheet`): shadcn's `Sheet` from below, 88dvh. A title bar: `책 목록` (a back arrow) when a book is open, the title (`성경 찾기`, or the book's name), and `닫기`. A search field (`책 이름`, named `책 찾기`). The two parts of the Bible as a `Segmented` (`구약` / `신약`; the first 39 books are the Old Testament), the books as tiles in a grid of three columns, and the chapters of the book opened as chips in a grid (`grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]`, `gap-1.5`, each `min-h-11`), so that a column keeps its chapters whatever a chip's width. It opens on the chapters of the book the reader is on.
-- **The Quiet Time tab:** the card of the day chosen on top (`QuietTimeCard`), the last seven days on a row under it (`WeekStrip`), and the calendar behind a `달력` expander (`aria-expanded`).
+- **The Quiet Time tab:** the card of the day chosen on top (`QuietTimeCard`; `읽음` with a check when the day was read), the last seven days on a row under it (`WeekStrip`), and the calendar behind a `달력` expander (`aria-expanded`). The days read are kept by `ReadingRecordNotifier`: the reader of a day notes its day, once.
 
 ## Elevation Rules
 
@@ -121,7 +121,7 @@ Components live in `web/src/widgets/`. Flat directory.
 | `VerseText` | a `<p class="verse font-reading">`: the number a small raised `span`, the text after it |
 | `ChapterSheet` | shadcn `Sheet` (bottom), a title bar, a search field, `Segmented` for the two parts of the Bible, a grid of book tiles, a grid of chapter chips |
 | `QuietTimeCard` | a `Card` (`p-5`): a skeleton while it reads, an alert with `다시 시도` when the day could not be read, or the day and its passage (`text-sm`), the title (`h2`, `text-2xl`), the summary, and a round `Button` (`읽기`) |
-| `WeekStrip` | a `group` named `최근 7일` of seven `h-[72px]` buttons: the weekday (or `오늘`) and the day of the month; the day chosen is filled `primary` with `aria-pressed="true"` |
+| `WeekStrip` | a `group` named `최근 7일` of seven `h-[72px]` buttons: the weekday (or `오늘`), the day of the month, and a dot under a day that was read; the day chosen is filled `primary` with `aria-pressed="true"` |
 | `ReadingPreview` | two verses of 요한복음 3 as `VerseText`, under the choices of 읽기 |
 | `AudioPlayerBar` | a `Card` with a round `Button` (`재생` / `일시정지`), shadcn `Slider` named `재생 위치`, and the time as `mm:ss / mm:ss`; an alert with `다시 시도` when the audio could not be loaded |
 | `Segmented` | a `role="radiogroup"` of plain `<button>`s with `role="radio"` and `aria-checked` |
@@ -137,7 +137,7 @@ All in Korean, each on a 44px target. A control is named by what a tap does; its
 
 - The tab bar: `Bible`, `Quiet Time`, `Settings`.
 - The Bible reader: `이전 장` and `다음 장` for the chapters around, `성경 찾기` for the sheet's button; the sheet is `성경 찾기`; `책 목록` goes back to the books, `닫기` closes it; `성경` is the group of `구약` / `신약`; a book is a tile with its name, the one shown with `aria-current`; a chapter is `창세기 2장`, the one shown with `aria-current`; the search field is `책 찾기` and says `책 이름`.
-- The Quiet Time tab: the day on the week strip is the day in words (`12월 14일 월요일`) with `aria-pressed`, the group `최근 7일`; `달력` opens the calendar, with `aria-expanded`; the calendar's buttons are the day in words (`2026년 12월 14일 월요일`), its arrows `지난 달` and `다음 달`; the card of a day has `읽기`.
+- The Quiet Time tab: the day on the week strip is the day in words (`12월 14일 월요일`, and `, 읽음` for a day read) with `aria-pressed`, the group `최근 7일`; under the row, `3일 연속으로 읽었어요` from two days in a row on; `달력` opens the calendar, with `aria-expanded`, where a day read has a dot under its number; the calendar's buttons are the day in words (`2026년 12월 14일 월요일`), its arrows `지난 달` and `다음 달`; the card of a day has `읽기`.
 - The reader of a day: `큐티` is its heading, the day's title a heading under it; `뒤로`.
 - The audio bar: `재생` / `일시정지`, `재생 위치` for the slider; `오디오를 불러오지 못했어요` as an alert.
 - The settings: `글꼴` with `고딕` / `명조`, `줄 간격` with `보통` / `넓게`, `절 표시` with `절마다 줄바꿈` / `이어 읽기`; `테마` with `라이트` / `다크` / `시스템`; `글자 크기` with `작게` / `보통` / `크게`; the app version row (`앱 버전`): `업데이트`, `취소`, `다시 시도`, `설치`, `설정 열기`, and what it says of a status — `확인 중…`, `최신 버전`, `v4.1.0 사용 가능`, `다운로드 중`, `다운로드 실패`, `다운로드 완료`, `설치 권한 필요`, `설치 실패`, `확인 실패`; `웹 버전`, `소스 코드`.

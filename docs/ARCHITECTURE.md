@@ -88,6 +88,7 @@ State lives in a notifier class; React only displays it.
 | `SettingsNotifier` | The theme and the text size, put on the page as it changes and kept in the page's storage | `useSettings()` |
 | `BibleNotifier` | The books, the chapter shown; reads the Bible when it is made | `useBible()` |
 | `QuietTimeDashboardNotifier` | The day chosen on the tab, and every day read so far | `useQuietTimeDashboard()` |
+| `ReadingRecordNotifier` | The days whose Quiet Time was read; the reader of a day notes its day, once | `useReadingRecord()` |
 | `QuietTimeNotifier` | One day's Quiet Time with its passage | `useQuietTime(date)` |
 | `AudioNotifier` | The one player of the app: the meditation loaded and where its playback is | `useAudio()` |
 | `UpdateNotifier` | What the version row of Settings says. Looks on GitHub when Settings opens | `useUpdate()` |
@@ -129,6 +130,7 @@ The three tabs — Bible, Quiet Time, Settings — are the bar at the bottom of 
 | `SettingRepo` — `SettingImpl` | The reader's choices, under `setting` in the page's storage |
 | `AudioRepo` — `AudioImpl` | The native audio plugin |
 | `SystemBarsRepo` — `SystemBarsImpl` | The native system-bars plugin; where there is none, as in a browser, nothing is asked |
+| `ReadingRecordRepo` — `ReadingRecordImpl` | The days whose Quiet Time was read, under `readDays` in the page's storage |
 | `UpdateRepo` — `UpdateImpl` | The installed version (`PackageInfo`), a download into the cache (`Downloader`), the installer of an APK (`ApkInstaller`), and the newest release on GitHub |
 
 ---
@@ -170,7 +172,7 @@ The web app is served, not bundled, so the page could not open with no network �
 
 ## Dependency Wiring
 
-There is no DI container. `web/src/service/service_locator.ts` exports one factory per object of the app: `bibleUseCase()`, `settingUseCase()`, `quietTimeUseCase()`, `audioUseCase()`, `updateUseCase(buildVersion)`, `systemBarsUseCase()`, and the request settings of the two APIs (`quietTimeClientOptions`, `gitHubClientOptions`).
+There is no DI container. `web/src/service/service_locator.ts` exports one factory per object of the app: `bibleUseCase()`, `settingUseCase()`, `quietTimeUseCase()`, `audioUseCase()`, `updateUseCase(buildVersion)`, `systemBarsUseCase()`, `readingRecordUseCase()`, and the request settings of the two APIs (`quietTimeClientOptions`, `gitHubClientOptions`).
 
 - Each factory keeps its object in a module-level variable and makes it the first time it is asked (`??=`). The relay is made once, and only when something outside is asked for.
 - No object is made when the module is imported: a repository holds the relay, which exists only in the WebView. `main.tsx` makes the settings notifier before the first frame, so that the reader's theme is on the page when it is shown.
