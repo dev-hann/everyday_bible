@@ -69,9 +69,13 @@ export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
             <AudioPlayerBar
               status={audio.status}
               playback={audio.playback}
+              speed={audio.speed}
+              sleepUntil={audio.sleepUntil}
               onToggle={() => player.toggle()}
               onSeek={(positionMs) => player.seek(positionMs)}
               onRetry={() => void player.open(date, data?.title ?? '묵상')}
+              onSpeed={(speed) => player.setSpeed(speed)}
+              onSleep={(at) => player.sleepUntil(at)}
             />
           </div>
         </div>

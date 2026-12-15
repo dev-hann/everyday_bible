@@ -48,7 +48,13 @@ const reader = new StateNotifier<QuietTimeState>({
     verses: [{ chapter: 1, verse: 1, text: '태초에 하나님이 천지를 창조하시니라' }],
   },
 });
-const audio = new StateNotifier<AudioView>({ status: 'idle', playback: null, date: null });
+const audio = new StateNotifier<AudioView>({
+  status: 'idle',
+  playback: null,
+  date: null,
+  speed: 1,
+  sleepUntil: null,
+});
 const nothing = {
   load: vi.fn(),
   showChapter: vi.fn(),

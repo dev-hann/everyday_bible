@@ -190,7 +190,7 @@ There is no DI container. `web/src/service/service_locator.ts` exports one facto
 | A request outside the WebView | `@gyo-community/http` | The Quiet Time API, the GitHub API, and the download of a new APK |
 | The installed version | `@gyo-community/device-info` | The version row of Settings |
 | The installer of an APK | `@gyo-community/app-launcher` | The update of the app |
-| A player outside the WebView | `@gyo-community/audio` | The meditation of a day, which goes on in the background |
+| A player outside the WebView | `@gyo-community/audio` | The meditation of a day, which goes on in the background, at the speed chosen, stopped by its sleep timer |
 | The colors of the system bars | `@gyo-community/system-bars` | The status bar and the navigation bar, in `card`: the color of the app bar and of the tab bar under the theme the page has. `SettingsNotifier` asks each time the page has its theme, the system's change included (`utils/bar_colors.ts` reads the token) |
 
 The page reaches the device through these packages only, and where one is missing the feature gives way: in a plain browser the update row asks nothing, the audio bar says it cannot play, and the system bars stay as the browser has them. That is what keeps iOS an add-on: a shell with Swift implementations of the plugins needs nothing of the page (ADR-0012).
