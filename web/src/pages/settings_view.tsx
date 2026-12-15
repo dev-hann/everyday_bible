@@ -27,9 +27,9 @@ export function SettingsView(tabs: TabProps) {
   const updater = updateNotifier();
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <>
       <AppBar title="Settings" />
-      <main className="mx-auto w-full max-w-2xl flex-1 pb-[calc(80px+env(safe-area-inset-bottom))]">
+      <main className="mx-auto w-full max-w-2xl flex-1 pb-[calc(88px+env(safe-area-inset-bottom))]">
         <SettingsGroup title="화면">
           <SettingsTile
             title="테마"
@@ -78,6 +78,6 @@ export function SettingsView(tabs: TabProps) {
         </SettingsGroup>
       </main>
       <BottomTabs current="settings" {...tabs} />
-    </div>
+    </>
   );
 }

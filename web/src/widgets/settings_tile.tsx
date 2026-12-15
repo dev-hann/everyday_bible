@@ -42,7 +42,8 @@ export function SettingsTile({
       {trailing}
     </>
   );
-  const row = 'flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left text-base';
+  const row =
+    'flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left text-base transition-colors duration-150';
 
   if (href) {
     return (
@@ -50,7 +51,7 @@ export function SettingsTile({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(row, 'hover:bg-muted')}
+        className={cn(row, 'hover:bg-muted active:bg-muted')}
       >
         {content}
       </a>
@@ -58,7 +59,7 @@ export function SettingsTile({
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={cn(row, 'hover:bg-muted')}>
+      <button type="button" onClick={onClick} className={cn(row, 'hover:bg-muted active:bg-muted')}>
         {content}
       </button>
     );

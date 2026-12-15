@@ -51,7 +51,13 @@ export function App() {
 
   return (
     <>
-      <Page key={pathname} pathname={pathname} />
+      {/* Each page fades in as it comes. Nothing moves, so nothing of what is read does. */}
+      <div
+        key={pathname}
+        className="flex min-h-dvh flex-col animate-in fade-in-0 duration-150 motion-reduce:animate-none"
+      >
+        <Page pathname={pathname} />
+      </div>
       <Toaster position="top-center" duration={2500} />
     </>
   );

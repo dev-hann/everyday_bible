@@ -50,6 +50,13 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* The letter and the leading of a verse: what the reader chose, put on the root element. */
+@utility font-reading {
+  font-family: var(--reading-letter);
+  font-size: 1.125rem;
+  line-height: var(--reading-leading);
+}
+
 /* The theme the reader chose, or the system's: a blue for what takes the reader forward, on a cool grey. */
 :root {
   /* The one corner every rounded edge is measured from. */
@@ -129,6 +136,34 @@
   }
   :root[data-text-size='large'] {
     font-size: 120%;
+  }
+  /* What the reader chose for reading (utils/appearance.ts): the letter and the leading of a
+     verse, and whether each verse is a line of its own or the verses read on as one paragraph. */
+  :root {
+    --reading-letter: var(--font-sans);
+    --reading-leading: 1.7;
+  }
+  :root[data-leading='wide'] {
+    --reading-leading: 1.9;
+  }
+  /* The serif face of the device: Noto Serif on Android, so that no font is shipped. */
+  :root[data-font='serif'] {
+    --reading-letter: 'Noto Serif KR', 'Noto Serif CJK KR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  }
+  .verse {
+    display: block;
+    margin-block-end: 12px;
+  }
+  .verse:last-child {
+    margin-block-end: 0;
+  }
+  :root[data-verses='flow'] .verse {
+    display: inline;
+    margin: 0;
+  }
+  /* Korean verses end without a stop, as they begin without one: a space tells them apart. */
+  :root[data-verses='flow'] .verse + .verse::before {
+    content: ' ';
   }
   body {
     @apply bg-background text-foreground;

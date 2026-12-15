@@ -1,6 +1,6 @@
-import { LoaderCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
+import { Skeleton } from '../components/ui/skeleton';
 import type { QuietTimeDay } from '../provider/quiet_time_dashboard_notifier';
 
 interface QuietTimeCardProps {
@@ -15,11 +15,13 @@ export function QuietTimeCard({ day, onRetry, onRead }: QuietTimeCardProps) {
   if (day.status === 'loading') {
     return (
       <Card>
-        <CardContent role="status" aria-label="불러오는 중" className="flex justify-center py-8">
-          <LoaderCircle
-            aria-hidden="true"
-            className="size-7 animate-spin text-primary motion-reduce:animate-none"
-          />
+        <CardContent role="status" aria-label="불러오는 중" className="flex flex-col gap-3 py-2">
+          <Skeleton aria-hidden="true" className="h-3 w-32" />
+          <Skeleton aria-hidden="true" className="h-6 w-4/5" />
+          <Skeleton aria-hidden="true" className="h-4 w-full" />
+          <Skeleton aria-hidden="true" className="h-4 w-11/12" />
+          <Skeleton aria-hidden="true" className="h-4 w-2/3" />
+          <Skeleton aria-hidden="true" className="h-3.5 w-20" />
         </CardContent>
       </Card>
     );
@@ -43,7 +45,7 @@ export function QuietTimeCard({ day, onRetry, onRead }: QuietTimeCardProps) {
         <button
           type="button"
           onClick={onRead}
-          className="flex min-h-11 w-full flex-col items-start gap-1 rounded-xl p-4 text-left hover:bg-muted/50"
+          className="flex min-h-11 w-full flex-col items-start gap-1 rounded-xl p-4 text-left transition-colors duration-150 hover:bg-muted/50 active:bg-muted"
         >
           <span className="text-lg font-semibold">{title}</span>
           <span className="text-sm text-muted-foreground">

@@ -121,7 +121,7 @@ function ChapterPicker({ books, bookIndex, chapterNumber, onPick }: ChapterPicke
                   type="button"
                   aria-expanded={spread}
                   onClick={() => toggle(index)}
-                  className="flex min-h-11 w-full items-center justify-between px-1 text-left text-base"
+                  className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-base transition-colors duration-150 hover:bg-muted active:bg-muted"
                 >
                   <span className={cn(index === bookIndex && 'font-semibold')}>{book.name}</span>
                   {!searching && (
@@ -149,7 +149,7 @@ function ChapterPicker({ books, bookIndex, chapterNumber, onPick }: ChapterPicke
                           onClick={() => onPick(index, chapter.number)}
                           className={cn(
                             // 44px and more in either direction: a column is never narrower than 2.75rem.
-                            'min-h-11 rounded-full px-1 text-sm',
+                            'min-h-11 rounded-full px-1 text-sm transition-opacity duration-150 active:opacity-75',
                             here
                               ? 'bg-primary font-medium text-primary-foreground'
                               : 'bg-secondary text-secondary-foreground'

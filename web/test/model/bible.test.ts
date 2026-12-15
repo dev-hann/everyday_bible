@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseBible } from '../../src/model/bible';
+import { chapterAfter, chapterBefore, parseBible } from '../../src/model/bible';
 import { ParseFailure } from '../../src/model/failures';
 
 /** Genesis as `bible.json` has it, two chapters of it. */
@@ -82,5 +82,55 @@ describe('parseBible', () => {
     expect(books.at(-1)).toMatchObject({ index: 'REV', name: '요한계시록' });
     expect(books.at(-1)?.chapters).toHaveLength(22);
     expect(books[0].chapters[0].verses[0].trim()).toBe('태초에 하나님이 천지를 창조하시니라');
+  });
+});
+
+describe('chapterBefore', () => {
+  const bible = parseBible({
+    ...genesis(),
+    EXO: { name: '출애굽기', chapterList: [{ verseList: [] }] },
+  });
+
+  it('is the chapter before, in the same book', () => {
+    expect(chapterBefore(bible, { bookIndex: 0, chapterNumber: 2 })).toEqual({
+      bookIndex: 0,
+      chapterNumber: 1,
+    });
+  });
+
+  it('is the last chapter of the book before, at the first of a book', () => {
+    expect(chapterBefore(bible, { bookIndex: 1, chapterNumber: 1 })).toEqual({
+      bookIndex: 0,
+      chapterNumber: 2,
+    });
+  });
+
+  it('is nothing at the first chapter of the Bible', () => {
+    expect(chapterBefore(bible, { bookIndex: 0, chapterNumber: 1 })).toBeNull();
+  });
+});
+
+describe('chapterAfter', () => {
+  const bible = parseBible({
+    ...genesis(),
+    EXO: { name: '출애굽기', chapterList: [{ verseList: [] }] },
+  });
+
+  it('is the chapter after, in the same book', () => {
+    expect(chapterAfter(bible, { bookIndex: 0, chapterNumber: 1 })).toEqual({
+      bookIndex: 0,
+      chapterNumber: 2,
+    });
+  });
+
+  it('is the first chapter of the book after, at the last of a book', () => {
+    expect(chapterAfter(bible, { bookIndex: 0, chapterNumber: 2 })).toEqual({
+      bookIndex: 1,
+      chapterNumber: 1,
+    });
+  });
+
+  it('is nothing at the last chapter of the Bible', () => {
+    expect(chapterAfter(bible, { bookIndex: 1, chapterNumber: 1 })).toBeNull();
   });
 });

@@ -114,6 +114,31 @@ describe('BibleView', () => {
     );
   });
 
+  it('goes to the chapter after and the one before, from its app bar', async () => {
+    await loadView({ status: 'ready', books: books(), bookIndex: 0, chapterNumber: 1 });
+    show();
+
+    // 창세기 has one chapter here: the next one is the first of 출애굽기.
+    expect((screen.getByRole('button', { name: '이전 장' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    fireEvent.click(screen.getByRole('button', { name: '다음 장' }));
+
+    expect(showChapter).toHaveBeenCalledExactlyOnceWith(1, 1);
+  });
+
+  it('has no way past the last chapter', async () => {
+    await loadView({ status: 'ready', books: books(), bookIndex: 1, chapterNumber: 2 });
+    show();
+
+    expect((screen.getByRole('button', { name: '다음 장' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    expect((screen.getByRole('button', { name: '이전 장' }) as HTMLButtonElement).disabled).toBe(
+      false
+    );
+  });
+
   it('has the tabs under it', async () => {
     await loadView({ status: 'ready', books: books(), bookIndex: 0, chapterNumber: 1 });
     const tabs = tabProps();
