@@ -139,7 +139,7 @@ export function AudioPlayerBar({
                   aria-haspopup="dialog"
                   onClick={() => setPicking(true)}
                   className={cn(
-                    'h-9 rounded-full px-2.5',
+                    'h-11 min-w-11 rounded-full px-2.5',
                     left !== null && 'bg-accent text-primary hover:bg-accent'
                   )}
                 >
@@ -153,7 +153,7 @@ export function AudioPlayerBar({
                   onClick={() =>
                     onSpeed(SPEEDS[(SPEEDS.indexOf(speed as never) + 1) % SPEEDS.length] ?? 1)
                   }
-                  className="h-9 min-w-11 rounded-full px-2.5 text-sm tabular-nums"
+                  className="h-11 min-w-11 rounded-full px-2.5 text-sm tabular-nums"
                 >
                   {speed}×
                 </Button>
