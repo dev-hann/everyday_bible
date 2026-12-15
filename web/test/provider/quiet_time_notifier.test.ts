@@ -16,6 +16,7 @@ const quietTime = (): QuietTime => ({
     title: '하나님의 창조',
     summary: '',
   },
+  bookCode: 1,
   verses: [{ chapter: 1, verse: 1, text: '태초에 하나님이 천지를 창조하시니라' }],
 });
 

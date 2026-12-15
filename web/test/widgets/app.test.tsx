@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The first render reads the Korean locale of date-fns, which takes a while the first time: longer
@@ -47,6 +47,7 @@ const reader = new StateNotifier<QuietTimeState>({
   date: DAY,
   quietTime: {
     data: day,
+    bookCode: 1,
     verses: [{ chapter: 1, verse: 1, text: '태초에 하나님이 천지를 창조하시니라' }],
   },
 });
@@ -175,6 +176,25 @@ describe('App', () => {
     expect(window.location.pathname).toBe(homePath);
     // Three tabs, one entry in the history: Back from any of them leaves the app.
     expect(window.history.length).toBe(1);
+  });
+
+  it('goes from the passage of a day to its place in the Bible, and Back returns to the passage', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Quiet Time' }));
+    fireEvent.click(await screen.findByRole('button', { name: '읽기' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: '성경에서 보기' }));
+
+    expect(nothing.showVerse).toHaveBeenCalledExactlyOnceWith({
+      bookIndex: 0,
+      chapterNumber: 1,
+      verseNumber: 1,
+    });
+    expect(window.location.pathname).toBe(homePath);
+    expect(screen.getByRole('heading', { level: 1, name: '창세기 1장' })).toBeTruthy();
+
+    await act(async () => window.history.back());
+    await waitFor(() => expect(window.location.pathname).toBe(quietTimeReadPath(DAY)));
   });
 
   it('comes back to the Bible where the reader is, not at the top of the page', () => {

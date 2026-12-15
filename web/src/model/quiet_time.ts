@@ -1,3 +1,5 @@
+import type { BibleBook, VersePlace } from './bible';
+import { bookOfPassage } from './bible_books';
 import { ParseFailure } from './failures';
 
 /** What the dashboard shows of one day's Quiet Time. */
@@ -22,9 +24,11 @@ export interface QuietTimeVerse {
   text: string;
 }
 
-/** A day's Quiet Time: what the dashboard shows, and the passage. */
+/** A day's Quiet Time: what the dashboard shows, the passage, and the book the passage is in as the API numbers it. */
 export interface QuietTime {
   data: QuietTimeData;
+  /** The book of the passage as the API numbers the books (1 is 창세기), when its answer says. Null when it says nothing, or nothing that is a number. */
+  bookCode: number | null;
   verses: QuietTimeVerse[];
 }
 
@@ -65,4 +69,30 @@ export function parseQuietTimeVerses(json: unknown): QuietTimeVerse[] {
     }
     return { chapter: entry.Chapter, verse: entry.Verse, text: text(entry, 'Bible_Cn') };
   });
+}
+
+/** The book of the passage as the API numbers it, out of the answer of `BodyBible`: that of its first verse. */
+export function bookCodeOf(json: unknown): number | null {
+  const first = Array.isArray(json) ? json[0] : undefined;
+  const code = isRecord(first) ? first.Bible_Code : undefined;
+  return isNumber(code) && Number.isInteger(code) && code >= 1 ? code : null;
+}
+
+/**
+ * Where the passage of `quietTime` begins in the Bible, for the reader to be taken there.
+ * Null while the Bible has no book the passage is in, or no verse the passage begins with.
+ */
+export function passageStart(books: readonly BibleBook[], quietTime: QuietTime): VersePlace | null {
+  const first = quietTime.verses[0];
+  if (first === undefined) return null;
+  const bookIndex = bookOfPassage(
+    books,
+    quietTime.data.bibleName,
+    quietTime.bookCode,
+    first.chapter
+  );
+  if (bookIndex === null) return null;
+  const chapter = books[bookIndex]?.chapters[first.chapter - 1];
+  if (chapter === undefined || first.verse < 1 || first.verse > chapter.verses.length) return null;
+  return { bookIndex, chapterNumber: first.chapter, verseNumber: first.verse };
 }

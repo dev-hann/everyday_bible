@@ -1,6 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import type { BibleBook } from '../../src/model/bible';
 import { ParseFailure } from '../../src/model/failures';
-import { parseQuietTimeData, parseQuietTimeVerses } from '../../src/model/quiet_time';
+import {
+  bookCodeOf,
+  parseQuietTimeData,
+  parseQuietTimeVerses,
+  passageStart,
+  type QuietTime,
+} from '../../src/model/quiet_time';
 
 /** A day's data, with the fields the Flutter app read. */
 const day = () => ({
@@ -84,5 +92,89 @@ describe('parseQuietTimeVerses', () => {
 
   it('refuses what is not a list of verses', () => {
     expect(() => parseQuietTimeVerses({ BodyBible: [] })).toThrow(ParseFailure);
+  });
+});
+
+describe('bookCodeOf', () => {
+  it('is that of the first verse of the answer the API gave', () => {
+    const answer = JSON.parse(
+      readFileSync('test/fixtures/qt/body_bible_2026-12-14.json', 'utf8')
+    ) as unknown;
+
+    expect(bookCodeOf(answer)).toBe(23);
+  });
+
+  it('is nothing where the answer says nothing, or what is no number of a book', () => {
+    expect(bookCodeOf([])).toBeNull();
+    expect(bookCodeOf([{}])).toBeNull();
+    expect(bookCodeOf([{ Bible_Code: '23' }])).toBeNull();
+    expect(bookCodeOf([{ Bible_Code: 0 }])).toBeNull();
+    expect(bookCodeOf(null)).toBeNull();
+  });
+});
+
+describe('passageStart', () => {
+  /** 이사야 where the Bible has it, the 23rd book, with 66 chapters of sixteen verses each. */
+  const books = (): BibleBook[] => [
+    ...Array.from({ length: 22 }, (_, at): BibleBook => ({
+      index: `B${at}`,
+      name: `책 ${at}`,
+      chapters: [{ number: 1, verses: ['절'] }],
+    })),
+    {
+      index: 'ISA',
+      name: '이사야',
+      chapters: Array.from({ length: 66 }, (_, at) => ({
+        number: at + 1,
+        verses: Array.from({ length: 16 }, (_, verse) => `제 ${verse + 1}절`),
+      })),
+    },
+  ];
+  const day = (change: Partial<QuietTime> = {}): QuietTime => ({
+    data: {
+      type: 'QT1',
+      date: '2026-12-14',
+      bibleName: '이사야(Isaiah)',
+      chapter: '51:9 - 51:16',
+      title: '',
+      summary: '',
+    },
+    bookCode: 23,
+    verses: [{ chapter: 51, verse: 9, text: '여호와의 팔이여 깨소서' }],
+    ...change,
+  });
+
+  it('is the first verse of the passage, in the book the API names', () => {
+    expect(passageStart(books(), day())).toEqual({
+      bookIndex: 22,
+      chapterNumber: 51,
+      verseNumber: 9,
+    });
+  });
+
+  it('is the same by the book’s number where its name is none the Bible has', () => {
+    const namedOtherwise = day({
+      data: { ...day().data, bibleName: '어떤 책(Some Book)' },
+    });
+
+    expect(passageStart(books(), namedOtherwise)).toMatchObject({
+      bookIndex: 22,
+      chapterNumber: 51,
+      verseNumber: 9,
+    });
+  });
+
+  it('is nothing for a book the Bible does not have, or a chapter, or a verse of it', () => {
+    const nowhere = { ...day().data, bibleName: '어떤 책(Some Book)' };
+    expect(passageStart(books(), day({ data: nowhere, bookCode: null }))).toBeNull();
+    // The 23rd book has 66 chapters here: a passage in its 70th is in no book, whoever is named.
+    expect(
+      passageStart(books(), day({ data: nowhere, verses: [{ chapter: 70, verse: 1, text: '' }] }))
+    ).toBeNull();
+    // Its 51st chapter has sixteen verses here.
+    expect(
+      passageStart(books(), day({ verses: [{ chapter: 51, verse: 17, text: '' }] }))
+    ).toBeNull();
+    expect(passageStart(books(), day({ verses: [] }))).toBeNull();
   });
 });

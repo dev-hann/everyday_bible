@@ -90,3 +90,31 @@ export function findBooks(
 ): { book: BibleBook; index: number }[] {
   return books.flatMap((book, index) => (bookIsFound(book, text) ? [{ book, index }] : []));
 }
+
+/**
+ * The book of a passage as the Quiet Time API names it (`이사야(Isaiah)`) and numbers it
+ * (`Bible_Code`, 1 being 창세기), among `books`: by its name first, then by its number; null for
+ * neither. A book is taken only when it has the `chapters` chapters the passage's first verse is in.
+ */
+export function bookOfPassage(
+  books: readonly BibleBook[],
+  named: string,
+  numbered: number | null,
+  chapters: number
+): number | null {
+  const name = /^([^()]+?)\s*(?:\(([^()]*)\))?\s*$/.exec(named.trim());
+  const korean = name?.[1]?.trim() ?? named.trim();
+  const english = name?.[2]?.trim().toLowerCase();
+  const byName = books.findIndex(
+    (book) =>
+      book.name === korean ||
+      (english !== undefined &&
+        english !== '' &&
+        (ALSO_CALLED[book.index] ?? []).some((other) => other.toLowerCase() === english))
+  );
+  for (const index of [byName, numbered === null ? -1 : numbered - 1]) {
+    const book = index >= 0 ? books[index] : undefined;
+    if (book !== undefined && book.chapters.length >= chapters) return index;
+  }
+  return null;
+}
