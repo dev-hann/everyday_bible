@@ -1,5 +1,11 @@
 # everyday-bible-web
 
+## 1.5.0
+
+### Minor Changes
+
+- 214d745: 성경 탭이 읽던 곳을 기억해요. 앱을 다시 켜거나 다른 탭에 다녀와도 마지막으로 읽던 절에서 이어져요.
+
 ## 1.4.2
 
 ### Patch Changes
