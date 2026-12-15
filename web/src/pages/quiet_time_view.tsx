@@ -6,6 +6,7 @@ import { Loading } from '../widgets/loading';
 import { VerseText } from '../widgets/verse_text';
 import { audioNotifier, useAudio } from '../provider/audio_notifier';
 import { quietTimeNotifier, useQuietTime } from '../provider/quiet_time_notifier';
+import { dayLabel } from '../utils/date_label';
 
 interface QuietTimeViewProps {
   /** The day shown, as `2026-12-13`. */
@@ -13,7 +14,7 @@ interface QuietTimeViewProps {
   onBack: () => void;
 }
 
-/** The Quiet Time of one day: its title, its passage, and the meditation audio under it. */
+/** The Quiet Time of one day: its day and passage, its title and summary, its verses, and the meditation audio under them. */
 export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
   const { status, quietTime } = useQuietTime(date);
   const reader = quietTimeNotifier(date);
@@ -28,7 +29,7 @@ export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
 
   return (
     <>
-      <AppBar title={data?.title ?? '큐티'} onBack={onBack} />
+      <AppBar title="큐티" onBack={onBack} />
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-6 pb-[160px]">
         {status === 'loading' && <Loading />}
         {status === 'failed' && (
@@ -37,9 +38,17 @@ export function QuietTimeView({ date, onBack }: QuietTimeViewProps) {
         {quietTime !== null && (
           <>
             <p className="text-center text-sm text-muted-foreground">
-              {quietTime.data.date} · {quietTime.data.bibleName} {quietTime.data.chapter}
+              {dayLabel(quietTime.data.date)} · {quietTime.data.bibleName} {quietTime.data.chapter}
             </p>
-            <div className="pt-6">
+            <h2 className="pt-3 text-center text-2xl leading-snug font-semibold">
+              {quietTime.data.title}
+            </h2>
+            {quietTime.data.summary && (
+              <p className="pt-4 text-base leading-relaxed text-muted-foreground">
+                {quietTime.data.summary}
+              </p>
+            )}
+            <div className="pt-8">
               {quietTime.verses.map((verse, at) => (
                 <VerseText key={at} number={verse.verse} text={verse.text} />
               ))}

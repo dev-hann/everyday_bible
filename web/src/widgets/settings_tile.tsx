@@ -28,7 +28,10 @@ export function SettingsTile({
       {leading && (
         <span
           aria-hidden="true"
-          className={cn('shrink-0', destructive ? 'text-destructive' : 'text-foreground')}
+          className={cn(
+            'flex size-10 shrink-0 items-center justify-center rounded-[10px]',
+            destructive ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'
+          )}
         >
           {leading}
         </span>

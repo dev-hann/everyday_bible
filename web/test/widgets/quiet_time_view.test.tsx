@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The first render reads the Korean locale of date-fns, which takes a while the first time: longer
+// than the five seconds a test has by default.
+vi.setConfig({ testTimeout: 20_000 });
+
 import type { AudioState } from '@gyo-community/audio';
 import { StateNotifier, useNotifierState } from '../../src/provider/state_notifier';
 import type { QuietTimeState } from '../../src/provider/quiet_time_notifier';
@@ -100,8 +105,9 @@ describe('QuietTimeView', () => {
     );
     render(<QuietTimeView date={DAY} onBack={() => undefined} />);
 
-    expect(screen.getByRole('heading', { level: 1, name: '하나님의 창조' })).toBeTruthy();
-    expect(screen.getByText('2026-12-13 · 창세기 1:1-31')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '큐티' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: '하나님의 창조' })).toBeTruthy();
+    expect(screen.getByText('12월 13일 일요일 · 창세기 1:1-31')).toBeTruthy();
     expect(screen.getByText('태초에 하나님이 천지를 창조하시니라')).toBeTruthy();
   });
 

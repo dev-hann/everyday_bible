@@ -75,3 +75,11 @@ export function chapterAfter(
     ? { bookIndex: place.bookIndex + 1, chapterNumber: 1 }
     : null;
 }
+
+/** How many books the Old Testament has, in the order of the Bible: the books before them are its first 39. */
+export const oldTestamentBooks = 39;
+
+/** The part of the Bible the book at `bookIndex` belongs to, as the reader knows the two. */
+export function testamentOf(bookIndex: number): '구약' | '신약' {
+  return bookIndex < oldTestamentBooks ? '구약' : '신약';
+}

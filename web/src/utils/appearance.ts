@@ -12,7 +12,7 @@ const DARK = '(prefers-color-scheme: dark)';
 
 /**
  * Puts `setting` on the page: the theme and the text size on its root element,
- * which every length follows. `onShown` runs once the page has them, each time:
+ * which every length follows, and how the Bible reads, which a verse follows. `onShown` runs once the page has them, each time:
  * for what else takes the theme. Returns what stops hearing the system's theme
  * change, which the theme `system` follows.
  */
@@ -28,6 +28,10 @@ export function applyAppearance(
     root.dataset.theme = theme;
     root.dataset.textSize = setting.textSize;
     root.dataset.textScale = String(textScaleOf(setting.textSize));
+    // How the Bible reads: index.css follows these.
+    root.dataset.font = setting.font;
+    root.dataset.leading = setting.leading;
+    root.dataset.verses = setting.verses;
     onShown();
   };
   apply();

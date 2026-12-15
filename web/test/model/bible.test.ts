@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { chapterAfter, chapterBefore, parseBible } from '../../src/model/bible';
+import { chapterAfter, chapterBefore, parseBible, testamentOf } from '../../src/model/bible';
 import { ParseFailure } from '../../src/model/failures';
 
 /** Genesis as `bible.json` has it, two chapters of it. */
@@ -132,5 +132,14 @@ describe('chapterAfter', () => {
 
   it('is nothing at the last chapter of the Bible', () => {
     expect(chapterAfter(bible, { bookIndex: 1, chapterNumber: 1 })).toBeNull();
+  });
+});
+
+describe('testamentOf', () => {
+  it('tells the Old Testament from the New by where a book is', () => {
+    expect(testamentOf(0)).toBe('구약');
+    expect(testamentOf(38)).toBe('구약');
+    expect(testamentOf(39)).toBe('신약');
+    expect(testamentOf(65)).toBe('신약');
   });
 });

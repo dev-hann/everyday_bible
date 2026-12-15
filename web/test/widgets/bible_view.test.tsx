@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The first render reads the Korean locale of date-fns, which takes a while the first time: longer
+// than the five seconds a test has by default.
+vi.setConfig({ testTimeout: 20_000 });
+
 import type { BibleBook } from '../../src/model/bible';
 import { useNotifierState } from '../../src/provider/state_notifier';
 import type { BibleState } from '../../src/provider/bible_notifier';
@@ -96,7 +101,9 @@ describe('BibleView', () => {
     show();
 
     fireEvent.click(screen.getByRole('button', { name: '성경 찾기' }));
-    fireEvent.click(await screen.findByRole('button', { name: '출애굽기' }));
+    // The sheet opens on the chapters of 창세기: the books are one step back.
+    fireEvent.click(await screen.findByRole('button', { name: '책 목록' }));
+    fireEvent.click(screen.getByRole('button', { name: '출애굽기' }));
     fireEvent.click(screen.getByRole('button', { name: '출애굽기 2장' }));
 
     expect(showChapter).toHaveBeenCalledExactlyOnceWith(1, 2);

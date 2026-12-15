@@ -48,7 +48,7 @@ describe('SettingsNotifier', () => {
     new SettingsNotifier(stub as unknown as SettingUseCase, systemBars, root);
 
   it('starts from what is stored, and puts it on the page', () => {
-    const stored: Setting = { themeMode: 'light', textSize: 'small' };
+    const stored: Setting = { ...defaultSetting, themeMode: 'light', textSize: 'small' };
 
     const notifier = notifierOf(useCase(stored));
 
@@ -71,7 +71,7 @@ describe('SettingsNotifier', () => {
     notifier.setThemeMode('light');
 
     expect(notifier.getState().themeMode).toBe('light');
-    expect(stub.save).toHaveBeenCalledExactlyOnceWith({ themeMode: 'light', textSize: 'medium' });
+    expect(stub.save).toHaveBeenCalledExactlyOnceWith({ ...defaultSetting, themeMode: 'light' });
     expect(root.classList.contains('dark')).toBe(false);
   });
 
@@ -81,8 +81,39 @@ describe('SettingsNotifier', () => {
 
     notifier.setTextSize('large');
 
-    expect(stub.save).toHaveBeenCalledExactlyOnceWith({ themeMode: 'dark', textSize: 'large' });
+    expect(stub.save).toHaveBeenCalledExactlyOnceWith({ ...defaultSetting, textSize: 'large' });
     expect(root.dataset.textSize).toBe('large');
+  });
+
+  it('changes how the Bible reads, keeps it, and shows it', () => {
+    const stub = useCase();
+    const notifier = notifierOf(stub);
+
+    notifier.setFont('serif');
+    notifier.setLeading('wide');
+    notifier.setVerses('flow');
+
+    expect(root.dataset.font).toBe('serif');
+    expect(root.dataset.leading).toBe('wide');
+    expect(root.dataset.verses).toBe('flow');
+    expect(stub.save).toHaveBeenLastCalledWith({
+      ...defaultSetting,
+      font: 'serif',
+      leading: 'wide',
+      verses: 'flow',
+    });
+  });
+
+  it('ignores what is not a choice for reading', () => {
+    const stub = useCase();
+    const notifier = notifierOf(stub);
+
+    notifier.setFont('comic' as never);
+    notifier.setLeading('tight' as never);
+    notifier.setVerses('river' as never);
+
+    expect(root.dataset.font).toBe('sans');
+    expect(stub.save).not.toHaveBeenCalled();
   });
 
   it('ignores what is not a choice', () => {
@@ -104,7 +135,7 @@ describe('SettingsNotifier', () => {
       removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
     });
     const systemBars = bars();
-    notifierOf(useCase({ themeMode: 'system', textSize: 'medium' }), systemBars);
+    notifierOf(useCase({ ...defaultSetting, themeMode: 'system' }), systemBars);
     expect(root.classList.contains('dark')).toBe(false);
 
     Object.assign(window.matchMedia('(prefers-color-scheme: dark)'), { matches: true });

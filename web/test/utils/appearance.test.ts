@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Setting } from '../../src/model/setting';
+import { defaultSetting, type Setting } from '../../src/model/setting';
 import { applyAppearance, resolvedTheme } from '../../src/utils/appearance';
 
 const setting = (change: Partial<Setting> = {}): Setting => ({
-  themeMode: 'dark',
-  textSize: 'medium',
+  ...defaultSetting,
   ...change,
 });
 

@@ -87,7 +87,7 @@ State lives in a notifier class; React only displays it.
 |----------|-------|------|
 | `SettingsNotifier` | The theme and the text size, put on the page as it changes and kept in the page's storage | `useSettings()` |
 | `BibleNotifier` | The books, the chapter shown; reads the Bible when it is made | `useBible()` |
-| `QuietTimeDashboardNotifier` | The day the calendar shows, and every day read so far | `useQuietTimeDashboard()` |
+| `QuietTimeDashboardNotifier` | The day chosen on the tab, and every day read so far | `useQuietTimeDashboard()` |
 | `QuietTimeNotifier` | One day's Quiet Time with its passage | `useQuietTime(date)` |
 | `AudioNotifier` | The one player of the app: the meditation loaded and where its playback is | `useAudio()` |
 | `UpdateNotifier` | What the version row of Settings says. Looks on GitHub when Settings opens | `useUpdate()` |
