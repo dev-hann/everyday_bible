@@ -111,7 +111,7 @@ State lives in a notifier class; React only displays it.
 
 ### The Tabs
 
-The three tabs — Bible, QuiteTime, Setting — are the bar at the bottom of each tab page (`widgets/bottom_tabs.tsx`), as the Flutter app had them. A tab takes the other's place (`replace()`): the history keeps one entry, so Back from any tab leaves the app. The reader of a day is a page of its own, pushed: Back there returns to the dashboard.
+The three tabs — Bible, Quiet Time, Settings — are the bar at the bottom of each tab page (`widgets/bottom_tabs.tsx`), where the Flutter app had them. A tab takes the other's place (`replace()`): the history keeps one entry, so Back from any tab leaves the app. The reader of a day is a page of its own, pushed: Back there returns to the dashboard.
 
 ---
 
@@ -162,7 +162,7 @@ The answers it sent on 2026-12-14 are in `web/test/fixtures/qt/`, and the reposi
 The web app is served, not bundled, so the page could not open with no network — which the Flutter app could, with the Bible in it (ADR-0002). The service worker gives that back, after one visit:
 
 - `vite-plugin-pwa` (`web/vite.config.ts`) keeps the app and everything under `public/` — the Bible among them — as a precache, when the web app is built. `maximumFileSizeToCacheInBytes` is raised for the Bible, 4.5 MB.
-- `main.tsx` registers it as soon as the app starts (`registerType: 'autoUpdate'`): a new web app is kept the next time the app opens, and used from then on.
+- `main.tsx` registers it as soon as the app starts (`registerType: 'autoUpdate'`). The worker is told to `skipWaiting` and to `clientsClaim` in `vite.config.ts`, by hand: the plugin sets them itself only when it injects the registration, and this app registers it itself. So the first start after a deploy shows the old web app for the seconds the new one takes to be kept, then the page reloads into it. An app that stays open keeps its page until it is opened again.
 - **The first visit needs a network.** The second does not: the page, the Bible, the themes and the settings open from what was kept. The Quiet Time and the meditation audio are asked for live, and say so when nothing arrives.
 - A service worker belongs to the address it was served from. In development, a build once previewed at an address keeps serving its own files there until its worker is unregistered: unregister it when a dev server and a preview share a port (Development, A stale service worker).
 

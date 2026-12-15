@@ -8,7 +8,7 @@ Visual design rules for this project. See code files for specific values.
 
 1. **Content First** — a reading app: the verse and the passage own the screen, the chrome stays out of the way.
 2. **Quiet surfaces** — one accent, hairlines instead of shadows, no decoration the text does not need.
-3. **Familiarity** — what the Flutter app showed, tab by tab: Bible, Quite Time, Setting.
+3. **Familiarity** — what the Flutter app showed, tab by tab: Bible, Quiet Time, Settings (its `QuiteTime` and `Setting` were misspellings, put right on 2026-12-15).
 4. **Accessibility** — WCAG 2.1 AA contrast, 44px touch targets, screen reader support, and the reader's own text size.
 
 ## Theme Strategy
@@ -115,8 +115,8 @@ Components live in `web/src/widgets/`. Flat directory.
 
 All in Korean, each on a 44px target. A control is named by what a tap does; its icon is `aria-hidden`.
 
-- The tab bar: `Bible`, `QuiteTime`, `Setting`.
-- The Bible reader: `성경 찾기` for the sheet's button; the sheet is `성경 찾기`; a book's row is the book's name with `aria-expanded`; a chapter is `창세기 2장`, the one shown with `aria-current`; the search field is `책 찾기`.
+- The tab bar: `Bible`, `Quiet Time`, `Settings`.
+- The Bible reader: `성경 찾기` for the sheet's button; the sheet is `성경 찾기`; a book's row is the book's name with `aria-expanded`; a chapter is `창세기 2장`, the one shown with `aria-current`; the search field is `책 찾기` and says `책 이름`.
 - The dashboard: the calendar's buttons are the day in words (`2026년 12월 14일 월요일`), its arrows `지난 달` and `다음 달`; the card of a day is one button, its text its name.
 - The reader of a day: `뒤로`.
 - The audio bar: `재생` / `일시정지`, `재생 위치` for the slider; `오디오를 불러오지 못했어요` as an alert.

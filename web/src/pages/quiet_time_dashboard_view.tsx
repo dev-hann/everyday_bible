@@ -24,7 +24,7 @@ export function QuietTimeDashboardView({ onRead, ...tabs }: QuietTimeDashboardVi
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <AppBar title="Quite Time" />
+      <AppBar title="Quiet Time" />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-4 pb-[calc(80px+env(safe-area-inset-bottom))]">
         <Calendar
           // The grid fills the width, so that a day is 44px and more to the finger; the arrows and the caption as well.

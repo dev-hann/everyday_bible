@@ -104,7 +104,7 @@ function ChapterPicker({ books, bookIndex, chapterNumber, onPick }: ChapterPicke
           <span className="sr-only">책 찾기</span>
           <input
             type="search"
-            placeholder="search"
+            placeholder="책 이름"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"

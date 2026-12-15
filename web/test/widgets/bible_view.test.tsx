@@ -119,7 +119,7 @@ describe('BibleView', () => {
     const tabs = tabProps();
     render(<BibleView {...tabs} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Setting' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
 
     expect(tabs.onOpenSettings).toHaveBeenCalledTimes(1);
   });

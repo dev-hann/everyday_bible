@@ -70,7 +70,7 @@ describe('SettingsView', () => {
     await loadView({ ...defaultSetting }, idle());
     show();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Setting' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
     expect(screen.getByRole('navigation', { name: '탭' })).toBeTruthy();
   });
 

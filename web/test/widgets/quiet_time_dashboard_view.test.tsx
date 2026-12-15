@@ -63,7 +63,7 @@ describe('QuietTimeDashboardView', () => {
     await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
     show();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Quite Time' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Quiet Time' })).toBeTruthy();
     expect(screen.getByRole('grid')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: '탭' })).toBeTruthy();
   });
