@@ -29,7 +29,7 @@ export function Segmented<T extends string>({
               'min-h-11 min-w-11 rounded-md px-2.5 text-sm transition-colors',
               chosen
                 ? 'bg-background font-medium text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
+                : 'text-muted-foreground hover:text-foreground active:bg-muted/60'
             )}
             onClick={() => onChange(option.value)}
           >

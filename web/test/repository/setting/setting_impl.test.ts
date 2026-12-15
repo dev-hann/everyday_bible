@@ -11,15 +11,31 @@ function storage(stored: string | null = null) {
   };
 }
 
+const changed = { ...defaultSetting, themeMode: 'light', textSize: 'large' } as const;
+
 describe('SettingImpl', () => {
   it('reads the defaults when nothing was stored', () => {
     expect(new SettingImpl(storage()).load()).toEqual(defaultSetting);
   });
 
   it('reads what was stored', () => {
+    const stored = storage(JSON.stringify({ ...defaultSetting, font: 'serif', verses: 'flow' }));
+
+    expect(new SettingImpl(stored).load()).toEqual({
+      ...defaultSetting,
+      font: 'serif',
+      verses: 'flow',
+    });
+  });
+
+  it('reads the defaults of reading from what was stored before there was a choice for it', () => {
     const stored = storage(JSON.stringify({ themeMode: 'system', textSize: 'small' }));
 
-    expect(new SettingImpl(stored).load()).toEqual({ themeMode: 'system', textSize: 'small' });
+    expect(new SettingImpl(stored).load()).toEqual({
+      ...defaultSetting,
+      themeMode: 'system',
+      textSize: 'small',
+    });
   });
 
   it('reads the defaults when what was stored is not JSON', () => {
@@ -29,20 +45,17 @@ describe('SettingImpl', () => {
   it('keeps a choice under the key setting, as JSON', () => {
     const stored = storage();
 
-    new SettingImpl(stored).save({ themeMode: 'light', textSize: 'large' });
+    new SettingImpl(stored).save(changed);
 
-    expect(stored.setString).toHaveBeenCalledWith(
-      'setting',
-      JSON.stringify({ themeMode: 'light', textSize: 'large' })
-    );
+    expect(stored.setString).toHaveBeenCalledWith('setting', JSON.stringify(changed));
   });
 
   it('reads back what it kept', () => {
     const stored = storage();
     const repo = new SettingImpl(stored);
 
-    repo.save({ themeMode: 'light', textSize: 'large' });
+    repo.save(changed);
 
-    expect(repo.load()).toEqual({ themeMode: 'light', textSize: 'large' });
+    expect(repo.load()).toEqual(changed);
   });
 });

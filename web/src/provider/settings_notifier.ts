@@ -1,9 +1,15 @@
 import {
+  readingFonts,
+  readingLeadings,
   themeModes,
   textSizes,
+  verseFlows,
+  type ReadingFont,
+  type ReadingLeading,
   type Setting,
   type TextSize,
   type ThemeMode,
+  type VerseFlow,
 } from '../model/setting';
 import { settingUseCase, systemBarsUseCase } from '../service/service_locator';
 import type { SettingUseCase } from '../use_case/setting_use_case';
@@ -13,8 +19,8 @@ import { barColorsOf } from '../utils/bar_colors';
 import { StateNotifier, useNotifierState } from './state_notifier';
 
 /**
- * What the reader chose for the screen, put on the page as it changes and kept
- * for the next start. The system bars take the colors of the page with it.
+ * What the reader chose for the screen and for reading, put on the page as it
+ * changes and kept for the next start. The system bars take the colors of the page with it.
  */
 export class SettingsNotifier extends StateNotifier<Setting> {
   private readonly useCase: SettingUseCase;
@@ -42,6 +48,21 @@ export class SettingsNotifier extends StateNotifier<Setting> {
   setTextSize(textSize: TextSize): void {
     if (!textSizes.includes(textSize)) return;
     this.changed({ ...this.state, textSize });
+  }
+
+  setFont(font: ReadingFont): void {
+    if (!readingFonts.includes(font)) return;
+    this.changed({ ...this.state, font });
+  }
+
+  setLeading(leading: ReadingLeading): void {
+    if (!readingLeadings.includes(leading)) return;
+    this.changed({ ...this.state, leading });
+  }
+
+  setVerses(verses: VerseFlow): void {
+    if (!verseFlows.includes(verses)) return;
+    this.changed({ ...this.state, verses });
   }
 
   private changed(setting: Setting): void {

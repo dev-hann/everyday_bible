@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+// The first render reads the Korean locale of date-fns, which takes a while the first time: longer
+// than the five seconds a test has by default.
+vi.setConfig({ testTimeout: 20_000 });
+
 import { QuietTimeCard } from '../../src/widgets/quiet_time_card';
 
 const data = {
@@ -47,11 +52,11 @@ describe('QuietTimeCard', () => {
       <QuietTimeCard day={{ status: 'ready', data }} onRetry={() => undefined} onRead={onRead} />
     );
 
-    expect(screen.getByText('손바닥에 새기신 이름')).toBeTruthy();
-    expect(screen.getByText('이사야(Isaiah) 49:14 - 50:3')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: '손바닥에 새기신 이름' })).toBeTruthy();
+    expect(screen.getByText(/12월 13일 일요일 · 이사야\(Isaiah\) 49:14 - 50:3/)).toBeTruthy();
     expect(screen.getByText('네 손바닥에 새기신 이름')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /자세히 보기/ }));
+    fireEvent.click(screen.getByRole('button', { name: '읽기' }));
 
     expect(onRead).toHaveBeenCalledTimes(1);
   });
@@ -65,6 +70,7 @@ describe('QuietTimeCard', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: /자세히 보기/ }).textContent).not.toContain('  ');
+    expect(screen.queryByText('네 손바닥에 새기신 이름')).toBeNull();
+    expect(screen.getByRole('button', { name: '읽기' })).toBeTruthy();
   });
 });

@@ -1,17 +1,27 @@
-import { Code, Globe } from 'lucide-react';
+import { AlignLeft, CaseSensitive, Code, Globe, ListOrdered, Moon, Type } from 'lucide-react';
 import { SettingsGroup } from '../widgets/settings_group';
 import { SettingsTile } from '../widgets/settings_tile';
+import { ReadingPreview } from '../widgets/reading_preview';
 import { Segmented } from '../widgets/segmented';
 import { AppBar } from '../widgets/app_bar';
 import { BottomTabs } from '../widgets/bottom_tabs';
 import { UpdateRow } from '../widgets/update_row';
 import {
+  fontLabel,
+  leadingLabel,
+  readingFonts,
+  readingLeadings,
   themeModeLabel,
   themeModes,
   textSizeLabel,
   textSizes,
+  verseFlowLabel,
+  verseFlows,
+  type ReadingFont,
+  type ReadingLeading,
   type ThemeMode,
   type TextSize,
+  type VerseFlow,
 } from '../model/setting';
 import { settingsNotifier, useSettings } from '../provider/settings_notifier';
 import { updateNotifier, useUpdate } from '../provider/update_provider';
@@ -19,7 +29,7 @@ import type { TabProps } from './bible_view';
 
 const REPO_URL = 'https://github.com/dev-hann/everyday_bible';
 
-/** The settings tab: the screen as the reader wants it, and the version of the app. */
+/** The settings tab: how the Bible reads and how the screen looks, and the version of the app. */
 export function SettingsView(tabs: TabProps) {
   const setting = useSettings();
   const settings = settingsNotifier();
@@ -27,12 +37,56 @@ export function SettingsView(tabs: TabProps) {
   const updater = updateNotifier();
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <>
       <AppBar title="Settings" />
-      <main className="mx-auto w-full max-w-2xl flex-1 pb-[calc(80px+env(safe-area-inset-bottom))]">
+      <main className="mx-auto w-full max-w-2xl flex-1 pb-[calc(88px+env(safe-area-inset-bottom))]">
+        <SettingsGroup title="읽기">
+          <ReadingPreview />
+          <SettingsTile
+            title="글꼴"
+            leading={<CaseSensitive className="size-5" />}
+            trailing={
+              <Segmented<ReadingFont>
+                label="글꼴"
+                options={readingFonts.map((font) => ({ value: font, label: fontLabel(font) }))}
+                value={setting.font}
+                onChange={(font) => settings.setFont(font)}
+              />
+            }
+          />
+          <SettingsTile
+            title="줄 간격"
+            leading={<AlignLeft className="size-5" />}
+            trailing={
+              <Segmented<ReadingLeading>
+                label="줄 간격"
+                options={readingLeadings.map((leading) => ({
+                  value: leading,
+                  label: leadingLabel(leading),
+                }))}
+                value={setting.leading}
+                onChange={(leading) => settings.setLeading(leading)}
+              />
+            }
+          />
+          <SettingsTile
+            title="절 표시"
+            leading={<ListOrdered className="size-5" />}
+            trailing={
+              <Segmented<VerseFlow>
+                label="절 표시"
+                options={verseFlows.map((flow) => ({ value: flow, label: verseFlowLabel(flow) }))}
+                value={setting.verses}
+                onChange={(verses) => settings.setVerses(verses)}
+              />
+            }
+          />
+        </SettingsGroup>
+
         <SettingsGroup title="화면">
           <SettingsTile
             title="테마"
+            leading={<Moon className="size-5" />}
             trailing={
               <Segmented<ThemeMode>
                 label="테마"
@@ -44,6 +98,7 @@ export function SettingsView(tabs: TabProps) {
           />
           <SettingsTile
             title="글자 크기"
+            leading={<Type className="size-5" />}
             trailing={
               <Segmented<TextSize>
                 label="글자 크기"
@@ -78,6 +133,6 @@ export function SettingsView(tabs: TabProps) {
         </SettingsGroup>
       </main>
       <BottomTabs current="settings" {...tabs} />
-    </div>
+    </>
   );
 }

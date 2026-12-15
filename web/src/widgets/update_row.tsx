@@ -89,7 +89,13 @@ export function UpdateRow({
 
   return (
     <div className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left text-base">
-      <span aria-hidden="true" className={cn('shrink-0', failed && 'text-destructive')}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-10 shrink-0 items-center justify-center rounded-[10px]',
+          failed ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'
+        )}
+      >
         {icon}
       </span>
       <span className="min-w-0 flex-1">

@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The first render reads the Korean locale of date-fns, which takes a while the first time: longer
+// than the five seconds a test has by default.
+vi.setConfig({ testTimeout: 20_000 });
+
 import type { BibleBook } from '../../src/model/bible';
 import { useNotifierState } from '../../src/provider/state_notifier';
 import type { BibleState } from '../../src/provider/bible_notifier';
@@ -96,7 +101,9 @@ describe('BibleView', () => {
     show();
 
     fireEvent.click(screen.getByRole('button', { name: '성경 찾기' }));
-    fireEvent.click(await screen.findByRole('button', { name: '출애굽기' }));
+    // The sheet opens on the chapters of 창세기: the books are one step back.
+    fireEvent.click(await screen.findByRole('button', { name: '책 목록' }));
+    fireEvent.click(screen.getByRole('button', { name: '출애굽기' }));
     fireEvent.click(screen.getByRole('button', { name: '출애굽기 2장' }));
 
     expect(showChapter).toHaveBeenCalledExactlyOnceWith(1, 2);
@@ -111,6 +118,31 @@ describe('BibleView', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1, name: '출애굽기 2장' })).toBeTruthy()
+    );
+  });
+
+  it('goes to the chapter after and the one before, from its app bar', async () => {
+    await loadView({ status: 'ready', books: books(), bookIndex: 0, chapterNumber: 1 });
+    show();
+
+    // 창세기 has one chapter here: the next one is the first of 출애굽기.
+    expect((screen.getByRole('button', { name: '이전 장' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    fireEvent.click(screen.getByRole('button', { name: '다음 장' }));
+
+    expect(showChapter).toHaveBeenCalledExactlyOnceWith(1, 1);
+  });
+
+  it('has no way past the last chapter', async () => {
+    await loadView({ status: 'ready', books: books(), bookIndex: 1, chapterNumber: 2 });
+    show();
+
+    expect((screen.getByRole('button', { name: '다음 장' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    expect((screen.getByRole('button', { name: '이전 장' }) as HTMLButtonElement).disabled).toBe(
+      false
     );
   });
 

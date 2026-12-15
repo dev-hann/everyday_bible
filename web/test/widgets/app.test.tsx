@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The first render reads the Korean locale of date-fns, which takes a while the first time: longer
+// than the five seconds a test has by default.
+vi.setConfig({ testTimeout: 20_000 });
+
 import type { BibleBook } from '../../src/model/bible';
 import { useNotifierState } from '../../src/provider/state_notifier';
 import { TestNotifier as StateNotifier } from '../helpers/test_notifier';
@@ -160,9 +165,9 @@ describe('App', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Quiet Time' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /자세히 보기/ }));
+    fireEvent.click(screen.getByRole('button', { name: '읽기' }));
     expect(window.location.pathname).toBe(quietTimeReadPath(DAY));
-    expect(screen.getByRole('heading', { level: 1, name: '하나님의 창조' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '하나님의 창조' })).toBeTruthy();
     expect(screen.queryByRole('navigation', { name: '탭' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: '뒤로' }));

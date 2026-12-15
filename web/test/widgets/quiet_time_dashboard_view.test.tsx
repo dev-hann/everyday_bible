@@ -59,13 +59,37 @@ describe('QuietTimeDashboardView', () => {
 
   afterEach(() => select.mockClear());
 
-  it('is the Quiet Time tab, with a calendar and the tabs', async () => {
+  it('is the Quiet Time tab, with the last days on a row and the tabs', async () => {
     await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
     show();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Quiet Time' })).toBeTruthy();
-    expect(screen.getByRole('grid')).toBeTruthy();
+    expect(screen.getByRole('group', { name: '최근 7일' })).toBeTruthy();
     expect(screen.getByRole('navigation', { name: '탭' })).toBeTruthy();
+  });
+
+  it('keeps the calendar until it is asked for', async () => {
+    await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
+    show();
+
+    expect(screen.queryByRole('grid')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '달력' }));
+
+    expect(screen.getByRole('grid')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '달력' }).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('picks one of the last days on the row', async () => {
+    await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
+    show();
+
+    expect(
+      screen.getByRole('button', { name: '12월 13일 일요일' }).getAttribute('aria-pressed')
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: '12월 12일 토요일' }));
+
+    expect(select).toHaveBeenCalledExactlyOnceWith('2026-12-12');
   });
 
   it('shows the day the calendar has selected', async () => {
@@ -79,7 +103,7 @@ describe('QuietTimeDashboardView', () => {
     await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
     const { onRead } = show();
 
-    fireEvent.click(screen.getByRole('button', { name: /자세히 보기/ }));
+    fireEvent.click(screen.getByRole('button', { name: '읽기' }));
 
     expect(onRead).toHaveBeenCalledExactlyOnceWith(TODAY);
   });
@@ -88,6 +112,7 @@ describe('QuietTimeDashboardView', () => {
     await loadView({ date: TODAY, days: { [TODAY]: { status: 'ready', data: day(TODAY) } } });
     show();
 
+    fireEvent.click(screen.getByRole('button', { name: '달력' }));
     fireEvent.click(
       within(screen.getByRole('grid')).getByRole('button', { name: '2026년 12월 12일 토요일' })
     );

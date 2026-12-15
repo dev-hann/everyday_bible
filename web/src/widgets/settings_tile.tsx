@@ -28,7 +28,10 @@ export function SettingsTile({
       {leading && (
         <span
           aria-hidden="true"
-          className={cn('shrink-0', destructive ? 'text-destructive' : 'text-foreground')}
+          className={cn(
+            'flex size-10 shrink-0 items-center justify-center rounded-[10px]',
+            destructive ? 'bg-destructive/10 text-destructive' : 'bg-primary/10 text-primary'
+          )}
         >
           {leading}
         </span>
@@ -42,7 +45,8 @@ export function SettingsTile({
       {trailing}
     </>
   );
-  const row = 'flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left text-base';
+  const row =
+    'flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left text-base transition-colors duration-150';
 
   if (href) {
     return (
@@ -50,7 +54,7 @@ export function SettingsTile({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(row, 'hover:bg-muted')}
+        className={cn(row, 'hover:bg-muted active:bg-muted')}
       >
         {content}
       </a>
@@ -58,7 +62,7 @@ export function SettingsTile({
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} className={cn(row, 'hover:bg-muted')}>
+      <button type="button" onClick={onClick} className={cn(row, 'hover:bg-muted active:bg-muted')}>
         {content}
       </button>
     );
