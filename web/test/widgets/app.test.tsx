@@ -54,6 +54,7 @@ const audio = new StateNotifier<AudioView>({
   date: null,
   speed: 1,
   sleepUntil: null,
+  adjustable: false,
 });
 const nothing = {
   load: vi.fn(),
