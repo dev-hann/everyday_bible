@@ -16,9 +16,21 @@ export interface AudioView {
   speed: number;
   /** When the sleep timer pauses the audio, as a time in milliseconds; null with no timer. */
   sleepUntil: number | null;
+  /**
+   * Whether the player takes a speed and a sleep timer. The plugin of before 0.2.0 takes neither —
+   * its state says no `speed` — and the bar offers neither there.
+   */
+  adjustable: boolean;
 }
 
-const idle: AudioView = { status: 'idle', playback: null, date: null, speed: 1, sleepUntil: null };
+const idle: AudioView = {
+  status: 'idle',
+  playback: null,
+  date: null,
+  speed: 1,
+  sleepUntil: null,
+  adjustable: false,
+};
 
 /**
  * The meditation audio of the app. There is one player, for the whole app:
@@ -119,6 +131,9 @@ export class AudioNotifier extends StateNotifier<AudioView> {
       ...this.state,
       status,
       playback,
+      // Read from what the player says of itself, not from the plugin the web app was built with: the
+      // shell may be one of before.
+      adjustable: typeof playback.speed === 'number',
       ...(this.asking === 0
         ? {
             speed: playback.speed,

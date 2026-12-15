@@ -30,6 +30,8 @@ interface AudioPlayerBarProps {
   onSpeed: (speed: number) => void;
   /** Sets the sleep timer to pause at `at`, or takes it away for null. */
   onSleep: (at: number | null) => void;
+  /** Whether the player takes a speed and a sleep timer; where it takes neither, neither is offered. */
+  adjustable: boolean;
 }
 
 /** The speeds a tap goes through, then from the first again. */
@@ -55,6 +57,7 @@ export function AudioPlayerBar({
   onRetry,
   onSpeed,
   onSleep,
+  adjustable,
 }: AudioPlayerBarProps) {
   // Where the reader holds the thumb, until it is let go: only then is the player asked to go there.
   const [holding, setHolding] = useState<number | null>(null);
@@ -131,33 +134,35 @@ export function AudioPlayerBar({
               <div className="text-[length:max(0.75rem,11px)] leading-4 tabular-nums text-muted-foreground">
                 {clock(holding ?? position)} / {duration > 0 ? clock(duration) : '--:--'}
               </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-label={left === null ? '수면 타이머' : `수면 타이머, ${clock(left)} 남음`}
-                  aria-haspopup="dialog"
-                  onClick={() => setPicking(true)}
-                  className={cn(
-                    'h-11 min-w-11 rounded-full px-2.5',
-                    left !== null && 'bg-accent text-primary hover:bg-accent'
-                  )}
-                >
-                  <Moon aria-hidden="true" className="size-4" />
-                  {left !== null && <span className="tabular-nums">{clock(left)}</span>}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  aria-label={`재생 속도 ${speed}배`}
-                  onClick={() =>
-                    onSpeed(SPEEDS[(SPEEDS.indexOf(speed as never) + 1) % SPEEDS.length] ?? 1)
-                  }
-                  className="h-11 min-w-11 rounded-full px-2.5 text-sm tabular-nums"
-                >
-                  {speed}×
-                </Button>
-              </div>
+              {adjustable && (
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label={left === null ? '수면 타이머' : `수면 타이머, ${clock(left)} 남음`}
+                    aria-haspopup="dialog"
+                    onClick={() => setPicking(true)}
+                    className={cn(
+                      'h-11 min-w-11 rounded-full px-2.5',
+                      left !== null && 'bg-accent text-primary hover:bg-accent'
+                    )}
+                  >
+                    <Moon aria-hidden="true" className="size-4" />
+                    {left !== null && <span className="tabular-nums">{clock(left)}</span>}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label={`재생 속도 ${speed}배`}
+                    onClick={() =>
+                      onSpeed(SPEEDS[(SPEEDS.indexOf(speed as never) + 1) % SPEEDS.length] ?? 1)
+                    }
+                    className="h-11 min-w-11 rounded-full px-2.5 text-sm tabular-nums"
+                  >
+                    {speed}×
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </CardContent>

@@ -27,6 +27,7 @@ const bar = (status: 'idle' | 'loading' | 'ready' | 'failed', playback: AudioSta
   onRetry: vi.fn(),
   onSpeed: vi.fn(),
   onSleep: vi.fn(),
+  adjustable: true,
 });
 
 describe('AudioPlayerBar', () => {
@@ -129,5 +130,14 @@ describe('AudioPlayerBar', () => {
     const [at] = props.onSleep.mock.calls[0] as [number];
     expect(at - Date.now()).toBeGreaterThan(14 * 60_000);
     expect(at - Date.now()).toBeLessThanOrEqual(15 * 60_000);
+  });
+
+  it('offers neither the timer nor the speed where the player takes neither', () => {
+    const props = { ...bar('ready', ready()), adjustable: false };
+    render(<AudioPlayerBar {...props} />);
+
+    expect(screen.queryByRole('button', { name: '수면 타이머' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^재생 속도/ })).toBeNull();
+    expect(screen.getByRole('button', { name: '재생' })).toBeTruthy();
   });
 });

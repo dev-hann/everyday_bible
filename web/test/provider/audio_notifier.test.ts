@@ -57,6 +57,7 @@ describe('AudioNotifier', () => {
       date: null,
       speed: 1,
       sleepUntil: null,
+      adjustable: false,
     });
   });
 
@@ -75,6 +76,7 @@ describe('AudioNotifier', () => {
       date: DAY,
       speed: 1,
       sleepUntil: null,
+      adjustable: true,
     });
   });
 
@@ -278,5 +280,15 @@ describe('AudioNotifier', () => {
     await Promise.resolve();
 
     expect(notifier.getState().sleepUntil).toBeNull();
+  });
+
+  it('offers neither the speed nor the timer while the player is one of before 0.2.0', async () => {
+    const stub = useCase();
+    const notifier = await opened(stub);
+
+    // What the plugin of before says of the audio: neither how fast it plays nor what a timer has left.
+    stub.tell({ ...ready(DAY), speed: undefined, sleepMs: undefined } as unknown as AudioState);
+
+    expect(notifier.getState().adjustable).toBe(false);
   });
 });

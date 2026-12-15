@@ -39,7 +39,7 @@ The app is the web app (`web/`) shown by its Android shell (`shell/`). Until 202
 iOS is not built today (`platforms.ios.enabled` is false in `shell/gyo.config.json`). It stays an add-on, so:
 
 - The page reaches the device only through a gyo plugin package. Never through `window.androidBridge`, and never through an API only Android has.
-- Where a plugin is missing, the feature gives way instead of failing: the update row asks nothing, the audio bar says it cannot play, the system bars stay the shell's own. `isAvailable()` says whether there is one.
+- Where a plugin is missing, the feature gives way instead of failing: the update row asks nothing, the audio bar says it cannot play, the system bars stay the shell's own. `isAvailable()` says whether there is one. So it is where the shell's plugin is older than what the page was built with: a shell with the audio plugin of before 0.2.0 is offered neither the speed nor the sleep timer, by what the player says of its state (`adjustable` of `AudioView`).
 - The layout keeps clear of the notch and the home indicator with `env(safe-area-inset-*)` (`viewport-fit=cover` in `web/index.html`); the Android shell does that itself.
 
 ## Design System
