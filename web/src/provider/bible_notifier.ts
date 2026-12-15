@@ -1,4 +1,6 @@
+import type { VersePlace } from '../model/bible';
 import { versePlaceIn, type BiblePlace } from '../model/bible_place';
+import { indexVerses, type IndexedVerse } from '../model/bible_search';
 import { biblePlaceUseCase, bibleUseCase } from '../service/service_locator';
 import type { BiblePlaceUseCase } from '../use_case/bible_place_use_case';
 import type { BibleUseCase } from '../use_case/bible_use_case';
@@ -15,12 +17,16 @@ export interface BibleState {
   bookIndex: number;
   /** The chapter shown, 1-based in its book. */
   chapterNumber: number;
+  /** The verse the chapter was last taken to: 1 when it was shown from its start. */
+  verseNumber: number;
+  /** Whether the reader was taken to `verseNumber` by something that named it — a search, a passage — so that it is pointed out. */
+  sought: boolean;
 }
 
 /**
  * Reads the Bible, and keeps where the reader is: the chapter, and in it the verse they are on.
  * It opens there, in this opening of the app and in the next; where nothing was kept, on the
- * first book and chapter.
+ * first book and chapter. Every verse can be searched, and the reader can be taken to one by name.
  */
 export class BibleNotifier extends StateNotifier<BibleState> {
   private readonly useCase: BibleUseCase;
@@ -33,9 +39,18 @@ export class BibleNotifier extends StateNotifier<BibleState> {
   private at = 1;
   /** Where the reader was when the app was last open, until the Bible says whether it is a place it has. */
   private was: BiblePlace | null;
+  /** Every verse as it can be searched, made the first time it is asked for. */
+  private index: readonly IndexedVerse[] | null = null;
 
   constructor(useCase: BibleUseCase, place: BiblePlaceUseCase) {
-    super({ status: 'loading', books: [], bookIndex: 0, chapterNumber: 1 });
+    super({
+      status: 'loading',
+      books: [],
+      bookIndex: 0,
+      chapterNumber: 1,
+      verseNumber: 1,
+      sought: false,
+    });
     this.useCase = useCase;
     this.place = place;
     this.was = place.load();
@@ -55,9 +70,26 @@ export class BibleNotifier extends StateNotifier<BibleState> {
   /** Shows chapter `chapterNumber` of the book at `bookIndex`, from its first verse. Nothing before the Bible is read. */
   showChapter(bookIndex: number, chapterNumber: number): void {
     if (this.state.status !== 'ready') return;
-    this.state = { ...this.state, bookIndex, chapterNumber };
+    this.state = { ...this.state, bookIndex, chapterNumber, verseNumber: 1, sought: false };
     this.at = 1;
     this.keep();
+  }
+
+  /** Takes the reader to the verse at `place`, to be pointed out. Nothing before the Bible is read, or for a verse it does not have. */
+  showVerse({ bookIndex, chapterNumber, verseNumber }: VersePlace): void {
+    const chapter = this.state.books[bookIndex]?.chapters[chapterNumber - 1];
+    if (this.state.status !== 'ready' || chapter === undefined) return;
+    if (verseNumber < 1 || verseNumber > chapter.verses.length) return;
+    this.state = { ...this.state, bookIndex, chapterNumber, verseNumber, sought: true };
+    this.at = verseNumber;
+    this.keep();
+  }
+
+  /** Every verse of the Bible as it can be searched, made the first time it is asked for: a search costs nothing until one is made. Nothing before the Bible is read. */
+  verseIndex(): readonly IndexedVerse[] {
+    if (this.state.status !== 'ready') return [];
+    this.index ??= indexVerses(this.state.books);
+    return this.index;
   }
 
   /** The verse the reader is on: the first one in view, where the chapter opens again. */
@@ -77,9 +109,14 @@ export class BibleNotifier extends StateNotifier<BibleState> {
     const was = this.was === null ? null : versePlaceIn(books, this.was);
     this.was = null;
     this.at = was?.verseNumber ?? 1;
-    return was === null
-      ? { status: 'ready', books, bookIndex: 0, chapterNumber: 1 }
-      : { status: 'ready', books, bookIndex: was.bookIndex, chapterNumber: was.chapterNumber };
+    return {
+      status: 'ready',
+      books,
+      bookIndex: was?.bookIndex ?? 0,
+      chapterNumber: was?.chapterNumber ?? 1,
+      verseNumber: this.at,
+      sought: false,
+    };
   }
 
   /** Keeps where the reader is, for the next time the app is opened. */

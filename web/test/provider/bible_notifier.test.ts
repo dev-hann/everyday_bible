@@ -12,7 +12,7 @@ const books = (): BibleBook[] => [
     index: 'GEN',
     name: '창세기',
     chapters: [
-      { number: 1, verses: ['태초에'] },
+      { number: 1, verses: ['태초에', '땅이'] },
       { number: 2, verses: ['천지가'] },
     ],
   },
@@ -180,5 +180,84 @@ describe('BibleNotifier', () => {
     notifier.readTo(2);
 
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('takes the reader to a verse of the chapter shown, without changing the chapter, and keeps it', async () => {
+    const { notifier, kept } = await opened(useCase());
+    const listener = vi.fn();
+    notifier.subscribe(listener);
+
+    notifier.showVerse({ bookIndex: 0, chapterNumber: 1, verseNumber: 2 });
+
+    expect(notifier.getState()).toMatchObject({
+      bookIndex: 0,
+      chapterNumber: 1,
+      verseNumber: 2,
+      sought: true,
+    });
+    expect(notifier.verseAt()).toBe(2);
+    expect(kept.save).toHaveBeenLastCalledWith({ book: 'GEN', chapter: 1, verse: 2 });
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the reader to a verse of another chapter, and a chapter shown after it is no longer pointed out', async () => {
+    const { notifier } = await opened(useCase());
+
+    notifier.showVerse({ bookIndex: 1, chapterNumber: 1, verseNumber: 1 });
+    expect(notifier.getState()).toMatchObject({
+      bookIndex: 1,
+      chapterNumber: 1,
+      verseNumber: 1,
+      sought: true,
+    });
+
+    notifier.showChapter(0, 2);
+
+    expect(notifier.getState()).toMatchObject({
+      bookIndex: 0,
+      chapterNumber: 2,
+      verseNumber: 1,
+      sought: false,
+    });
+  });
+
+  it('goes nowhere for a verse the Bible does not have', async () => {
+    const { notifier, kept } = await opened(useCase());
+    const listener = vi.fn();
+    notifier.subscribe(listener);
+    kept.save.mockClear();
+
+    // Past the verses of the chapter, a chapter the book does not have, a book the Bible does not
+    // have, and before the first verse.
+    notifier.showVerse({ bookIndex: 0, chapterNumber: 1, verseNumber: 3 });
+    notifier.showVerse({ bookIndex: 0, chapterNumber: 3, verseNumber: 1 });
+    notifier.showVerse({ bookIndex: 9, chapterNumber: 1, verseNumber: 1 });
+    notifier.showVerse({ bookIndex: 0, chapterNumber: 1, verseNumber: 0 });
+
+    expect(notifier.getState()).toMatchObject({
+      status: 'ready',
+      bookIndex: 0,
+      chapterNumber: 1,
+      verseNumber: 1,
+      sought: false,
+    });
+    expect(notifier.verseAt()).toBe(1);
+    expect(kept.save).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('has every verse to be searched, made once, and none before the Bible is read', async () => {
+    const stub = useCase();
+    stub.load.mockReturnValue(new Promise(() => undefined));
+    const kept = place();
+    const notifier = opening(stub, kept);
+
+    expect(notifier.verseIndex()).toEqual([]);
+
+    stub.load.mockResolvedValue({ ok: true, value: books() });
+    await notifier.load();
+
+    expect(notifier.verseIndex()).toHaveLength(4);
+    expect(notifier.verseIndex()).toBe(notifier.verseIndex());
   });
 });

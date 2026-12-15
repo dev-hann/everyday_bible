@@ -35,6 +35,8 @@ const bible = new StateNotifier<BibleState>({
   books: books(),
   bookIndex: 0,
   chapterNumber: 1,
+  verseNumber: 1,
+  sought: false,
 });
 const dashboard = new StateNotifier<QuietTimeDashboardState>({
   date: DAY,
@@ -59,7 +61,9 @@ const audio = new StateNotifier<AudioView>({
 const nothing = {
   load: vi.fn(),
   showChapter: vi.fn(),
+  showVerse: vi.fn(),
   readTo: vi.fn(),
+  verseIndex: () => [],
   /** The verse the reader is said to be on: the first, unless a test says otherwise. */
   verseAt: () => verseAt,
   select: vi.fn(),

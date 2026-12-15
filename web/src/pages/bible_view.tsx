@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, List } from 'lucide-react';
-import { chapterAfter, chapterBefore, type ChapterPlace } from '../model/bible';
+import { chapterAfter, chapterBefore, type ChapterPlace, type VersePlace } from '../model/bible';
+import type { IndexedVerse } from '../model/bible_search';
 import { Button } from '../components/ui/button';
 import { bibleNotifier, useBible } from '../provider/bible_notifier';
 import { AppBar } from '../widgets/app_bar';
@@ -17,6 +18,8 @@ export interface TabProps {
   onOpenQuietTime: () => void;
   onOpenSettings: () => void;
 }
+
+const NONE: readonly IndexedVerse[] = [];
 
 /** The app bar over the verses, 56px high, and the air a verse comes back under it with. */
 const BAR = 56;
@@ -38,6 +41,12 @@ export function BibleView(tabs: TabProps) {
   const bible = useBible();
   const notifier = bibleNotifier();
   const [picking, setPicking] = useState(false);
+  // A verse the reader was taken to by name is pointed out for a moment, so that it is found: one
+  // picked in the sheet, and one the reader was taken to before this page was shown, as from the
+  // Quiet Time.
+  const [marked, setMarked] = useState<number | null>(() =>
+    bible.status === 'ready' && bible.sought ? bible.verseNumber : null
+  );
   const verses = useRef<HTMLDivElement>(null);
   const { bookIndex, chapterNumber } = bible;
   const book = bible.books[bookIndex];
@@ -49,7 +58,13 @@ export function BibleView(tabs: TabProps) {
 
   // Another chapter is read from its first verse, wherever this one was read to.
   const show = (place: ChapterPlace): void => {
+    setMarked(null);
     notifier.showChapter(place.bookIndex, place.chapterNumber);
+  };
+  // A verse a search found is gone to, and pointed out for a moment so that it is found there.
+  const goTo = (place: VersePlace): void => {
+    notifier.showVerse(place);
+    setMarked(place.verseNumber);
   };
 
   // The chapter opens where the reader is in it: under the verse they were on, or at its top for its
@@ -67,7 +82,9 @@ export function BibleView(tabs: TabProps) {
     const offset = Math.max(0, top - BAR - AIR);
     setScrollPosition(homePath, offset);
     window.scrollTo(0, offset);
-  }, [ready, notifier, bookIndex, chapterNumber]);
+    // The verse the chapter was last taken to is among what this waits for: a verse of the chapter
+    // shown takes the reader there without the chapter changing.
+  }, [ready, notifier, bookIndex, chapterNumber, bible.verseNumber]);
 
   // The verse in view is where the reader is, told as they go: it is what is kept, and where the chapter
   // opens again. Only a scroll moves the reader on — a chapter shown, or a verse gone to, is told by the
@@ -80,6 +97,13 @@ export function BibleView(tabs: TabProps) {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [ready, notifier]);
+
+  // The verse pointed out stops being so after a moment.
+  useEffect(() => {
+    if (marked === null) return;
+    const timer = window.setTimeout(() => setMarked(null), 2500);
+    return () => window.clearTimeout(timer);
+  }, [marked]);
 
   return (
     <>
@@ -135,7 +159,7 @@ export function BibleView(tabs: TabProps) {
         {ready && (
           <div ref={verses}>
             {chapter.verses.map((verse, at) => (
-              <VerseText key={at} number={at + 1} text={verse} />
+              <VerseText key={at} number={at + 1} text={verse} marked={marked === at + 1} />
             ))}
           </div>
         )}
@@ -145,9 +169,12 @@ export function BibleView(tabs: TabProps) {
           open={picking}
           onClose={() => setPicking(false)}
           books={bible.books}
+          // Made to be searched the first time the sheet is shown: a search costs nothing until one is made.
+          verses={picking ? notifier.verseIndex() : NONE}
           bookIndex={bible.bookIndex}
           chapterNumber={bible.chapterNumber}
-          onSelect={(bookIndex, chapterNumber) => show({ bookIndex, chapterNumber })}
+          onSelectChapter={(place) => notifier.showChapter(place.bookIndex, place.chapterNumber)}
+          onSelectVerse={goTo}
         />
       )}
       <BottomTabs current="bible" {...tabs} />

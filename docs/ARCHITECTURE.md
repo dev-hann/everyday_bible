@@ -22,7 +22,7 @@ web/src/
 ├── repository/     abstract (*_repo.ts) + impl (*_impl.ts), feature-grouped
 ├── use_case/       bible, quiet_time, setting, audio, update — each *_use_case.ts, BaseUseCase
 ├── provider/       notifiers (*_notifier.ts), hooks, state_notifier.ts
-├── model/          bible.ts, quiet_time.ts, setting.ts, app_update.ts, result.ts, failures.ts
+├── model/          bible.ts, bible_place.ts, bible_books.ts, bible_search.ts, quiet_time.ts, reading_record.ts, setting.ts, app_update.ts, result.ts, failures.ts
 ├── pages/          screens (*_view.tsx) — read providers
 ├── widgets/        reusable UI
 ├── components/ui/  shadcn/ui primitives
@@ -86,7 +86,7 @@ State lives in a notifier class; React only displays it.
 | Notifier | State | Hook |
 |----------|-------|------|
 | `SettingsNotifier` | The theme and the text size, put on the page as it changes and kept in the page's storage | `useSettings()` |
-| `BibleNotifier` | The books, the chapter shown, and the verse the reader is on — kept from one opening of the app to the next, out of the state, since it changes with every scroll and nothing shows it; reads the Bible when it is made, and opens where the reader was | `useBible()` |
+| `BibleNotifier` | The books, the chapter shown, and the verse the reader is on — kept from one opening of the app to the next, out of the state, since it changes with every scroll and nothing shows it; reads the Bible when it is made, and opens where the reader was; every verse can be searched (`verseIndex()`, made when first asked), and the reader can be taken to one (`showVerse`) | `useBible()` |
 | `QuietTimeDashboardNotifier` | The day chosen on the tab, and every day read so far | `useQuietTimeDashboard()` |
 | `ReadingRecordNotifier` | The days whose Quiet Time was read; the reader of a day notes its day, once | `useReadingRecord()` |
 | `QuietTimeNotifier` | One day's Quiet Time with its passage | `useQuietTime(date)` |
