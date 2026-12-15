@@ -18,7 +18,7 @@ import { homePath, quietTimePath, quietTimeReadPath, settingsPath } from '../../
 const DAY = '2026-12-13';
 
 const books = (): BibleBook[] => [
-  { index: 'GEN', name: '창세기', chapters: [{ number: 1, verses: ['태초에'] }] },
+  { index: 'GEN', name: '창세기', chapters: [{ number: 1, verses: ['태초에', '땅이'] }] },
 ];
 
 const day = {
@@ -59,6 +59,9 @@ const audio = new StateNotifier<AudioView>({
 const nothing = {
   load: vi.fn(),
   showChapter: vi.fn(),
+  readTo: vi.fn(),
+  /** The verse the reader is said to be on: the first, unless a test says otherwise. */
+  verseAt: () => verseAt,
   select: vi.fn(),
   retry: vi.fn(),
   open: vi.fn(),
@@ -74,6 +77,7 @@ const idle = {
 } as const;
 
 let App: typeof import('../../src/app').App;
+let verseAt = 1;
 
 /** The app over the Bible read, today's Quiet Time read, nothing playing, and a version that is the newest. */
 async function loadApp(): Promise<void> {
@@ -113,6 +117,7 @@ async function loadApp(): Promise<void> {
 describe('App', () => {
   beforeEach(async () => {
     window.history.replaceState(null, '', homePath);
+    verseAt = 1;
     window.scrollTo = vi.fn();
     window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as never;
     Element.prototype.scrollIntoView = vi.fn();
@@ -166,6 +171,33 @@ describe('App', () => {
     expect(window.location.pathname).toBe(homePath);
     // Three tabs, one entry in the history: Back from any of them leaves the app.
     expect(window.history.length).toBe(1);
+  });
+
+  it('comes back to the Bible where the reader is, not at the top of the page', () => {
+    render(<App />);
+    verseAt = 2;
+    // The verses one under the other, 80px apart: the second begins at 80.
+    const laid = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        const top = [...(this.parentElement?.children ?? [])].indexOf(this) * 80;
+        return {
+          top,
+          bottom: top + 80,
+          left: 0,
+          right: 0,
+          width: 0,
+          height: 80,
+          x: 0,
+          y: top,
+        } as DOMRect;
+      });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bible' }));
+
+    expect(window.scrollTo).toHaveBeenLastCalledWith(0, 80 - 64);
+    laid.mockRestore();
   });
 
   it('reads the Quiet Time of a day, and 뒤로 returns to the dashboard', async () => {

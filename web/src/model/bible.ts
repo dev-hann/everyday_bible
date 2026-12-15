@@ -48,6 +48,11 @@ export interface ChapterPlace {
   chapterNumber: number;
 }
 
+/** Where a verse is in the Bible: its chapter, and the number of the verse in it. */
+export interface VersePlace extends ChapterPlace {
+  verseNumber: number;
+}
+
 /** The chapter before `place`: the one before it in its book, or the last of the book before. Null at the first chapter. */
 export function chapterBefore(
   books: readonly BibleBook[],

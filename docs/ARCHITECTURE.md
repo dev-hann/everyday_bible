@@ -86,7 +86,7 @@ State lives in a notifier class; React only displays it.
 | Notifier | State | Hook |
 |----------|-------|------|
 | `SettingsNotifier` | The theme and the text size, put on the page as it changes and kept in the page's storage | `useSettings()` |
-| `BibleNotifier` | The books, the chapter shown; reads the Bible when it is made | `useBible()` |
+| `BibleNotifier` | The books, the chapter shown, and the verse the reader is on — kept from one opening of the app to the next, out of the state, since it changes with every scroll and nothing shows it; reads the Bible when it is made, and opens where the reader was | `useBible()` |
 | `QuietTimeDashboardNotifier` | The day chosen on the tab, and every day read so far | `useQuietTimeDashboard()` |
 | `ReadingRecordNotifier` | The days whose Quiet Time was read; the reader of a day notes its day, once | `useReadingRecord()` |
 | `QuietTimeNotifier` | One day's Quiet Time with its passage | `useQuietTime(date)` |
@@ -131,6 +131,7 @@ The three tabs — Bible, Quiet Time, Settings — are the bar at the bottom of 
 | `AudioRepo` — `AudioImpl` | The native audio plugin |
 | `SystemBarsRepo` — `SystemBarsImpl` | The native system-bars plugin; where there is none, as in a browser, nothing is asked |
 | `ReadingRecordRepo` — `ReadingRecordImpl` | The days whose Quiet Time was read, under `readDays` in the page's storage |
+| `BiblePlaceRepo` — `BiblePlaceImpl` | Where the reader was in the Bible — a book by its key, a chapter, a verse — under `biblePlace` in the page's storage |
 | `UpdateRepo` — `UpdateImpl` | The installed version (`PackageInfo`), a download into the cache (`Downloader`), the installer of an APK (`ApkInstaller`), and the newest release on GitHub |
 
 ---
