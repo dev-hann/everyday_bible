@@ -69,6 +69,8 @@ const ready: AudioState = {
   positionMs: 0,
   durationMs: 940_000,
   url,
+  speed: 1,
+  sleepMs: 0,
 };
 
 describe('QuietTimeView', () => {
@@ -82,7 +84,7 @@ describe('QuietTimeView', () => {
   it('says that the day is being read', async () => {
     await loadView(
       { status: 'loading', date: DAY, quietTime: null },
-      { status: 'idle', playback: null, date: null }
+      { status: 'idle', playback: null, date: null, speed: 1, sleepUntil: null }
     );
     render(<QuietTimeView date={DAY} onBack={() => undefined} />);
 
@@ -93,7 +95,7 @@ describe('QuietTimeView', () => {
   it('says that the day could not be read, and reads again when asked', async () => {
     await loadView(
       { status: 'failed', date: DAY, quietTime: null },
-      { status: 'idle', playback: null, date: null }
+      { status: 'idle', playback: null, date: null, speed: 1, sleepUntil: null }
     );
     render(<QuietTimeView date={DAY} onBack={() => undefined} />);
 
@@ -105,7 +107,7 @@ describe('QuietTimeView', () => {
   it('shows the title of the day, its passage, and the verse', async () => {
     await loadView(
       { status: 'ready', date: DAY, quietTime },
-      { status: 'idle', playback: null, date: null }
+      { status: 'idle', playback: null, date: null, speed: 1, sleepUntil: null }
     );
     render(<QuietTimeView date={DAY} onBack={() => undefined} />);
 
@@ -116,7 +118,13 @@ describe('QuietTimeView', () => {
   });
 
   it('notes the day as read once its Quiet Time is on the page, and not before or without it', async () => {
-    const audio = { status: 'idle', playback: null, date: null } as AudioView;
+    const audio = {
+      status: 'idle',
+      playback: null,
+      date: null,
+      speed: 1,
+      sleepUntil: null,
+    } as AudioView;
 
     await loadView({ status: 'loading', date: DAY, quietTime: null }, audio);
     const { unmount } = render(<QuietTimeView date={DAY} onBack={() => undefined} />);
@@ -137,7 +145,7 @@ describe('QuietTimeView', () => {
   it('prepares the meditation of the day once the day is read, named after its title', async () => {
     await loadView(
       { status: 'ready', date: DAY, quietTime },
-      { status: 'loading', playback: null, date: DAY }
+      { status: 'loading', playback: null, date: DAY, speed: 1, sleepUntil: null }
     );
     render(<QuietTimeView date={DAY} onBack={() => undefined} />);
 
@@ -147,7 +155,7 @@ describe('QuietTimeView', () => {
   it('goes back by its arrow', async () => {
     await loadView(
       { status: 'ready', date: DAY, quietTime },
-      { status: 'idle', playback: null, date: null }
+      { status: 'idle', playback: null, date: null, speed: 1, sleepUntil: null }
     );
     const onBack = vi.fn();
     render(<QuietTimeView date={DAY} onBack={onBack} />);
@@ -160,7 +168,7 @@ describe('QuietTimeView', () => {
   it('has the audio bar once a meditation is on its way, and not before', async () => {
     await loadView(
       { status: 'ready', date: DAY, quietTime },
-      { status: 'idle', playback: null, date: null }
+      { status: 'idle', playback: null, date: null, speed: 1, sleepUntil: null }
     );
     const { unmount } = render(<QuietTimeView date={DAY} onBack={() => undefined} />);
     expect(screen.queryByRole('button', { name: '재생' })).toBeNull();
@@ -168,7 +176,7 @@ describe('QuietTimeView', () => {
 
     await loadView(
       { status: 'ready', date: DAY, quietTime },
-      { status: 'ready', playback: ready, date: DAY }
+      { status: 'ready', playback: ready, date: DAY, speed: 1, sleepUntil: null }
     );
     render(<QuietTimeView date={DAY} onBack={() => undefined} />);
 

@@ -13,6 +13,8 @@ const ready = (date: string): AudioState => ({
   positionMs: 0,
   durationMs: 940_000,
   url: meditationUrl(date),
+  speed: 1,
+  sleepMs: 0,
 });
 
 /** A use case with a player that answers at once, and that the test speaks for. */
@@ -29,6 +31,8 @@ function useCase(available = true) {
     play: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     pause: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     seek: vi.fn<(positionMs: number) => Promise<void>>().mockResolvedValue(undefined),
+    setSpeed: vi.fn<(speed: number) => Promise<void>>().mockResolvedValue(undefined),
+    sleepAt: vi.fn<(at: number | null) => Promise<void>>().mockResolvedValue(undefined),
     listen: vi.fn((callback: (state: AudioState) => void) => {
       listeners.add(callback);
       return () => listeners.delete(callback);
@@ -51,6 +55,8 @@ describe('AudioNotifier', () => {
       status: 'idle',
       playback: null,
       date: null,
+      speed: 1,
+      sleepUntil: null,
     });
   });
 
@@ -63,7 +69,13 @@ describe('AudioNotifier', () => {
       url: meditationUrl(DAY),
       title: '손바닥에 새기신 이름',
     });
-    expect(notifier.getState()).toEqual({ status: 'ready', playback: ready(DAY), date: DAY });
+    expect(notifier.getState()).toEqual({
+      status: 'ready',
+      playback: ready(DAY),
+      date: DAY,
+      speed: 1,
+      sleepUntil: null,
+    });
   });
 
   it('fails where there is no player', async () => {
@@ -182,5 +194,89 @@ describe('AudioNotifier', () => {
     stub.tell({ ...ready(DAY), status: 'playing', positionMs: 250 });
 
     expect(notifier.getState().playback).toEqual(ready(DAY));
+  });
+
+  it('plays at the speed asked for, and keeps it for what the player says', async () => {
+    const stub = useCase();
+    const notifier = await opened(stub);
+
+    notifier.setSpeed(1.5);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(notifier.getState().speed).toBe(1.5);
+    expect(stub.setSpeed).toHaveBeenCalledExactlyOnceWith(1.5);
+    stub.tell({ ...ready(DAY), speed: 1.5 });
+    expect(notifier.getState().speed).toBe(1.5);
+  });
+
+  it('puts the speed back when the player refuses it', async () => {
+    const stub = useCase();
+    stub.setSpeed.mockRejectedValue(new RangeError('speed must be between 0.5 and 3'));
+    const notifier = await opened(stub);
+
+    notifier.setSpeed(0);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(notifier.getState().speed).toBe(1);
+  });
+
+  it('sets the sleep timer for a time, and tells how long is left from what the player says', async () => {
+    const stub = useCase();
+    const notifier = await opened(stub);
+
+    const at = Date.now() + 15 * 60_000;
+    notifier.sleepUntil(at);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(notifier.getState().sleepUntil).toBe(at);
+    expect(stub.sleepAt).toHaveBeenCalledExactlyOnceWith(at);
+
+    const told = Date.now() + 14 * 60_000;
+    stub.tell({ ...ready(DAY), status: 'playing', reason: 'play', sleepMs: 14 * 60_000 });
+    const left = (notifier.getState().sleepUntil ?? 0) - told;
+    expect(left).toBeGreaterThanOrEqual(-50);
+    expect(left).toBeLessThan(200);
+  });
+
+  it('ends the timer when the player says the timer paused the audio', async () => {
+    const stub = useCase();
+    const notifier = await opened(stub);
+    notifier.sleepUntil(Date.now() + 1000);
+    await Promise.resolve();
+    await Promise.resolve();
+    stub.tell({ ...ready(DAY), status: 'playing', reason: 'play', sleepMs: 900 });
+
+    stub.tell({ ...ready(DAY), status: 'paused', reason: 'sleep', sleepMs: 0 });
+
+    expect(notifier.getState()).toMatchObject({ status: 'ready', sleepUntil: null });
+    expect(notifier.getState().playback?.reason).toBe('sleep');
+  });
+
+  it('takes the timer away, and puts it back when the player refuses', async () => {
+    const stub = useCase();
+    const notifier = await opened(stub);
+    notifier.sleepUntil(Date.now() + 60_000);
+    await Promise.resolve();
+    await Promise.resolve();
+    stub.tell({ ...ready(DAY), sleepMs: 59_000 });
+
+    notifier.sleepUntil(null);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(notifier.getState().sleepUntil).toBeNull();
+    expect(stub.sleepAt).toHaveBeenLastCalledWith(null);
+
+    stub.sleepAt.mockRejectedValue(new RangeError('ms must be 0 or more'));
+    notifier.sleepUntil(Date.now() + 60_000);
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(notifier.getState().sleepUntil).toBeNull();
   });
 });

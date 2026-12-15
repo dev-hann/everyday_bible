@@ -9,6 +9,10 @@ export interface AudioRepo {
   play(): Promise<void>;
   pause(): Promise<void>;
   seek(positionMs: number): Promise<void>;
+  /** Plays at `speed`, 0.5 to 3; the player keeps it for what is loaded afterwards. */
+  setSpeed(speed: number): Promise<void>;
+  /** Pauses at `at`, a time in milliseconds; takes the timer away for null. */
+  sleepAt(at: number | null): Promise<void>;
   /** Called with the state on every change, and the position while the audio plays. Returns what stops it. */
   listen(callback: (state: AudioState) => void): () => void;
 }

@@ -123,7 +123,7 @@ Components live in `web/src/widgets/`. Flat directory.
 | `QuietTimeCard` | a `Card` (`p-5`): a skeleton while it reads, an alert with `다시 시도` when the day could not be read, or the day and its passage (`text-sm`), the title (`h2`, `text-2xl`), the summary, and a round `Button` (`읽기`) |
 | `WeekStrip` | a `group` named `최근 7일` of seven `h-[72px]` buttons: the weekday (or `오늘`), the day of the month, and a dot under a day that was read; the day chosen is filled `primary` with `aria-pressed="true"` |
 | `ReadingPreview` | two verses of 요한복음 3 as `VerseText`, under the choices of 읽기 |
-| `AudioPlayerBar` | a `Card` with a round `Button` (`재생` / `일시정지`), shadcn `Slider` named `재생 위치`, and the time as `mm:ss / mm:ss`; an alert with `다시 시도` when the audio could not be loaded |
+| `AudioPlayerBar` | a `Card` with a round `Button` (`재생` / `일시정지`), shadcn `Slider` named `재생 위치`, the time as `mm:ss / mm:ss`, and beside it the sleep timer (`수면 타이머`, in the accent with what is left) and the speed (`1.5×`); shadcn `Sheet` (bottom) named `수면 타이머` with the times as a `radiogroup` (`끄기`, `15분`, `30분`, `45분`, `60분`); an alert with `다시 시도` when the audio could not be loaded |
 | `Segmented` | a `role="radiogroup"` of plain `<button>`s with `role="radio"` and `aria-checked` |
 | `SettingsGroup` | `Separator` dividers |
 | `SettingsTile` | shadcn tokens (no list primitive); as a `button`, an `a` or a `div`; its `leading` icon sits in a tile (`size-10`, `rounded-[10px]`, `bg-primary/10 text-primary`) |
@@ -139,7 +139,7 @@ All in Korean, each on a 44px target. A control is named by what a tap does; its
 - The Bible reader: `이전 장` and `다음 장` for the chapters around, `성경 찾기` for the sheet's button; the sheet is `성경 찾기`; `책 목록` goes back to the books, `닫기` closes it; `성경` is the group of `구약` / `신약`; a book is a tile with its name, the one shown with `aria-current`; a chapter is `창세기 2장`, the one shown with `aria-current`; the search field is `책 찾기` and says `책 이름`.
 - The Quiet Time tab: the day on the week strip is the day in words (`12월 14일 월요일`, and `, 읽음` for a day read) with `aria-pressed`, the group `최근 7일`; under the row, `3일 연속으로 읽었어요` from two days in a row on; `달력` opens the calendar, with `aria-expanded`, where a day read has a dot under its number; the calendar's buttons are the day in words (`2026년 12월 14일 월요일`), its arrows `지난 달` and `다음 달`; the card of a day has `읽기`.
 - The reader of a day: `큐티` is its heading, the day's title a heading under it; `뒤로`.
-- The audio bar: `재생` / `일시정지`, `재생 위치` for the slider; `오디오를 불러오지 못했어요` as an alert.
+- The audio bar: `재생` / `일시정지`, `재생 위치` for the slider, `재생 속도 1.5배` for the speed (1, 1.25, 1.5 and 2, then 1 again), `수면 타이머` — `수면 타이머, 14:58 남음` while one is set — opening a sheet named `수면 타이머` whose radios are `끄기`, `15분`, `30분`, `45분`, `60분`; `오디오를 불러오지 못했어요` as an alert.
 - The settings: `글꼴` with `고딕` / `명조`, `줄 간격` with `보통` / `넓게`, `절 표시` with `절마다 줄바꿈` / `이어 읽기`; `테마` with `라이트` / `다크` / `시스템`; `글자 크기` with `작게` / `보통` / `크게`; the app version row (`앱 버전`): `업데이트`, `취소`, `다시 시도`, `설치`, `설정 열기`, and what it says of a status — `확인 중…`, `최신 버전`, `v4.1.0 사용 가능`, `다운로드 중`, `다운로드 실패`, `다운로드 완료`, `설치 권한 필요`, `설치 실패`, `확인 실패`; `웹 버전`, `소스 코드`.
 - What failed: `성경을 불러오지 못했어요`, `이 날의 큐티를 불러오지 못했어요`, `큐티를 불러오지 못했어요`, and `다시 시도` with each.
 
@@ -152,7 +152,7 @@ All in Korean, each on a 44px target. A control is named by what a tap does; its
 
 ## Icon System
 
-Icons are Lucide (`lucide-react`). An icon that only decorates is `aria-hidden`. `BookOpen`, `Bookmark` and `Settings` for the tabs, as the Flutter app had them; `ChevronLeft` / `ChevronRight` for the chapters around and `List` for the chapter sheet; `CaseSensitive`, `AlignLeft`, `ListOrdered`, `Moon` and `Type` for the rows of Settings; `Play` / `Pause` for the audio; `LoaderCircle` for a spinner; `CircleAlert` for an error.
+Icons are Lucide (`lucide-react`). An icon that only decorates is `aria-hidden`. `BookOpen`, `Bookmark` and `Settings` for the tabs, as the Flutter app had them; `ChevronLeft` / `ChevronRight` for the chapters around and `List` for the chapter sheet; `CaseSensitive`, `AlignLeft`, `ListOrdered`, `Moon` and `Type` for the rows of Settings; `Play` / `Pause` and `Moon` for the audio; `Check` for what is chosen or done; `LoaderCircle` for a spinner; `CircleAlert` for an error.
 
 ## Accessibility Requirements
 
@@ -160,7 +160,7 @@ Icons are Lucide (`lucide-react`). An icon that only decorates is `aria-hidden`.
 - Color is never the sole indicator of state.
 - The text size setting is the app's own, beside the system's.
 - Errors are announced (`role="alert"`), loading through `role="status"`; a segmented control is a `radiogroup`; the tab shown has `aria-current`; a day on the week strip has `aria-pressed`; the calendar's expander has `aria-expanded`.
-- **The chapter sheet:** `role="dialog"` with `aria-modal="true"`, named `성경 찾기`. The focus is held in it and returns on close to what had it. Back closes it before it can leave the page: it holds one history entry (`web/src/utils/use_history_back.ts`).
+- **The chapter sheet** and **the sheet of the sleep timer:** `role="dialog"` with `aria-modal="true"`, named `성경 찾기` and `수면 타이머`. The focus is held in it and returns on close to what had it. Back closes it before it can leave the page: it holds one history entry (`web/src/utils/use_history_back.ts`).
 
 ## Reference: Code File Locations
 

@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@gyo-community/app-launcher": "^0.2.0",
-    "@gyo-community/audio": "^0.1.0",
+    "@gyo-community/audio": "^0.2.0",
     "@gyo-community/device-info": "^0.2.0",
     "@gyo-community/http": "^0.2.0",
     "@gyo-community/system-bars": "^0.1.0",

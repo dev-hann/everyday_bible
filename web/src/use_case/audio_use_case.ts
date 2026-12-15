@@ -29,6 +29,14 @@ export class AudioUseCase {
     return this.repo.seek(positionMs);
   }
 
+  setSpeed(speed: number): Promise<void> {
+    return this.repo.setSpeed(speed);
+  }
+
+  sleepAt(at: number | null): Promise<void> {
+    return this.repo.sleepAt(at);
+  }
+
   listen(callback: (state: AudioState) => void): () => void {
     return this.repo.listen(callback);
   }

@@ -13,6 +13,8 @@ const ready: AudioState = {
   positionMs: 0,
   durationMs: 940_000,
   url,
+  speed: 1,
+  sleepMs: 0,
 };
 
 /** What was posted to the native side, once the bridge has had a turn to send it. */
@@ -67,5 +69,30 @@ describe('AudioImpl', () => {
     mock.emitEvent({ type: 'state', ...ready, status: 'playing' });
 
     expect(listener).toHaveBeenCalledExactlyOnceWith(ready);
+  });
+
+  it('asks for a speed', async () => {
+    const pending = repo.setSpeed(1.5);
+    pending.catch(() => undefined);
+
+    const [request] = await posted(mock);
+
+    expect(request).toMatchObject({ methodName: 'set_speed', data: { speed: 1.5 } });
+  });
+
+  it('asks for a sleep timer with the time left to it, and takes it away without one', async () => {
+    const at = Date.now() + 30 * 60_000;
+
+    const set = repo.sleepAt(at);
+    set.catch(() => undefined);
+    await posted(mock);
+    const away = repo.sleepAt(null);
+    away.catch(() => undefined);
+    const requests = await posted(mock, 2);
+
+    expect(requests[0]).toMatchObject({ methodName: 'sleep_after' });
+    expect((requests[0]?.data as { ms: number }).ms).toBeGreaterThan(29 * 60_000);
+    expect(requests[1]).toMatchObject({ methodName: 'sleep_after' });
+    expect(requests[1]?.data).toBeUndefined();
   });
 });
