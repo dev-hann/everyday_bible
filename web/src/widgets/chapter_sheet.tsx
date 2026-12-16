@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { cn } from 'cn';
 import {
   Sheet,
@@ -10,7 +10,7 @@ import {
 } from '../components/ui/sheet';
 import { Button } from '../components/ui/button';
 import { testamentOf, type BibleBook, type ChapterPlace, type VersePlace } from '../model/bible';
-import { findBooks } from '../model/bible_books';
+import { bookIsNamed, findBooks } from '../model/bible_books';
 import { searchVerses, type IndexedVerse } from '../model/bible_search';
 import { useHistoryBack } from '../utils/use_history_back';
 import { Segmented } from './segmented';
@@ -108,6 +108,8 @@ function ChapterPicker({
   const [testament, setTestament] = useState<Testament>(testamentOf(bookIndex));
   // It opens on the chapters of the book the reader is on: the chapter beside it is the one most wanted.
   const [opened, setOpened] = useState<number | null>(bookIndex);
+  // The search whose verses were asked for, when its query named a book.
+  const [askedVersesOf, setAskedVersesOf] = useState('');
   // Searched as the typing lets go: a look through every verse must not hold the next letter up.
   const typed = useDeferredValue(query);
   const hits = useMemo(() => searchVerses(verses, typed), [verses, typed]);
@@ -135,6 +137,9 @@ function ChapterPicker({
   const shown =
     searched === '' ? found.filter(({ index }) => testamentOf(index) === testament) : found;
   const book = opened !== null ? books[opened] : undefined;
+  // A query that names a book is the book looked for: what it finds in the verses waits behind one more tap.
+  const namesBook = found.some(({ book: named }) => bookIsNamed(named, searched));
+  const versesWait = namesBook && askedVersesOf !== searched;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -232,7 +237,17 @@ function ChapterPicker({
         ) : (
           <>
             {shown.length > 0 && <BookTiles shown={shown} bookIndex={bookIndex} onOpen={open} />}
-            {hits.length > 0 && (
+            {hits.length > 0 && versesWait && (
+              <button
+                type="button"
+                onClick={() => setAskedVersesOf(searched)}
+                className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg px-3 text-sm text-muted-foreground active:bg-muted"
+              >
+                말씀 속에 {hits.length.toLocaleString('ko-KR')}절
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </button>
+            )}
+            {hits.length > 0 && !versesWait && (
               <VerseSearchResults
                 // Shown anew for every search, with its books shut again.
                 key={searched}

@@ -292,6 +292,15 @@ describe('BibleView', () => {
     expect(showChapter).toHaveBeenCalledExactlyOnceWith(1, 1);
   });
 
+  it('goes to the chapter after from the end of the chapter too', async () => {
+    await loadView(stateShown());
+    show();
+
+    fireEvent.click(screen.getByRole('button', { name: '다음 장: 출애굽기 1장' }));
+
+    expect(showChapter).toHaveBeenCalledExactlyOnceWith(1, 1);
+  });
+
   it('has no way past the last chapter', async () => {
     await loadView(stateShown({ bookIndex: 1, chapterNumber: 2 }));
     show();
@@ -302,6 +311,7 @@ describe('BibleView', () => {
     expect((screen.getByRole('button', { name: '이전 장' }) as HTMLButtonElement).disabled).toBe(
       false
     );
+    expect(screen.queryByRole('button', { name: /^다음 장:/ })).toBeNull();
   });
 
   it('has the tabs under it', async () => {

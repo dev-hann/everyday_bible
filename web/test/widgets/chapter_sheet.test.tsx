@@ -32,7 +32,14 @@ const books = (): BibleBook[] => [
     name: '출애굽기',
     chapters: [
       { number: 1, verses: ['이스라엘 자손들이 애굽에서 나왔으나 이 길로'] },
-      { number: 2, verses: ['모세가 바로를 떠나 여호와께 나아가서'] },
+      {
+        number: 2,
+        verses: [
+          '모세가 바로를 떠나 여호와께 나아가서',
+          // With the name of a book in it: a query naming that book finds it, and the book.
+          '출애굽기에서 나온 후에 시편을 노래하니라',
+        ],
+      },
     ],
   },
   ...fillers(3, 16),
@@ -183,6 +190,21 @@ describe('ChapterSheet', () => {
 
     expect(screen.getByText('1절', { selector: 'p' })).toBeTruthy();
     expect(found.querySelector('mark')?.textContent).toBe('하나님이 천지를 창조');
+  });
+
+  it('keeps what a query that names a book finds in the verses behind one more tap', async () => {
+    render(<Harness />);
+
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '출애굽기' } });
+    expect(await screen.findByRole('button', { name: '출애굽기' })).toBeTruthy();
+
+    // The book is what was looked for: what the query finds in the verses is not in the way.
+    expect(screen.getByRole('button', { name: '말씀 속에 1절' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^출애굽기 2:2 / })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '말씀 속에 1절' }));
+
+    expect(screen.getByRole('button', { name: /^출애굽기 2:2 / })).toBeTruthy();
   });
 
   it('takes the reader to the verse picked, and closes', async () => {
