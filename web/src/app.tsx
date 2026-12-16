@@ -1,5 +1,7 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { Toaster } from './components/ui/sonner';
+import { lastTabOf } from './model/last_tab';
+import { lastTabUseCase } from './service/service_locator';
 import { BibleView } from './pages/bible_view';
 import { QuietTimeDashboardView } from './pages/quiet_time_dashboard_view';
 import { QuietTimeView } from './pages/quiet_time_view';
@@ -52,6 +54,11 @@ export function App() {
   useLayoutEffect(() => {
     // A page starts where it was left; one never left starts at its top.
     window.scrollTo(0, scrollPositionOf(pathname) ?? 0);
+  }, [pathname]);
+
+  // The tab shown is the one the app opens on next time; a page under a tab, and the settings, say nothing.
+  useEffect(() => {
+    lastTabUseCase().note(lastTabOf(pathname));
   }, [pathname]);
 
   return (

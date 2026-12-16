@@ -60,6 +60,14 @@ export const homePath = '/';
 export const quietTimePath = '/quiet-time';
 export const settingsPath = '/settings';
 
+/**
+ * Opens the app on the tab shown last, `kept`, where the app is opened at its root; nowhere else,
+ * so that a page opened by its address is the page shown. Said before the app's first frame.
+ */
+export function openOn(kept: string | null): void {
+  if (kept !== null && window.location.pathname === homePath) replace(kept);
+}
+
 const QUIET_TIME_READ = /^\/quiet-time\/(\d{4}-\d{2}-\d{2})$/;
 
 /** The page of one day's Quiet Time, `date` being `2026-12-13`. */

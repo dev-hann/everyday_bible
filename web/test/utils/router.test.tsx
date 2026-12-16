@@ -6,6 +6,7 @@ import { waitFor } from '@testing-library/react';
 import {
   homePath,
   navigate,
+  openOn,
   scrollPositionOf,
   settingsPath,
   setScrollPosition,
@@ -65,6 +66,28 @@ describe('router', () => {
     setScrollPosition(homePath, 936);
 
     expect(scrollPositionOf(homePath)).toBe(936);
+  });
+
+  it('opens on the tab shown last, where the app is opened at its root, with no other page in between', () => {
+    // The tests before this one left entries of their own.
+    const entries = window.history.length;
+    openOn('/quiet-time');
+
+    expect(window.location.pathname).toBe('/quiet-time');
+    // No entry more: Back from a tab leaves the app.
+    expect(window.history.length).toBe(entries);
+  });
+
+  it('opens on the Bible where no tab was shown last, and leaves a page opened by its address where it is', () => {
+    openOn(null);
+    expect(window.location.pathname).toBe(homePath);
+
+    openOn('/');
+    expect(window.location.pathname).toBe(homePath);
+
+    window.history.replaceState(null, '', '/quiet-time/2026-12-13');
+    openOn('/quiet-time');
+    expect(window.location.pathname).toBe('/quiet-time/2026-12-13');
   });
 
   it('follows Back', async () => {
