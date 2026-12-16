@@ -4,7 +4,7 @@ Environment setup and commands. The app is the web app in `web/`; `shell/` is th
 
 ## Prerequisites
 
-- Node 24 — what CI runs the checks on, and what the shell is built with. On a machine with several, `mise exec node@24 -- …` runs a command with it.
+- Node 24 — what CI runs the checks on, and what the shell is built with. Node 24 or later works locally: this machine has a single global Node (nvm, latest LTS), so run commands as they are written.
 - For the shell: JDK 17 and Android SDK platform 36. `gyo doctor` says whether both are there.
 - The gyo CLI (`@gyo-framework/cli` 0.4.0): `npm install -g @gyo-framework/cli`, or run it from a checkout of the gyo repository (`node <gyo>/cli/dist/index.js …`).
 - An emulator or a phone with USB debugging, to run the shell on it.
