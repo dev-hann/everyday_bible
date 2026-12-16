@@ -13,7 +13,14 @@ import type { BibleState } from '../../src/provider/bible_notifier';
 import type { QuietTimeDashboardState } from '../../src/provider/quiet_time_dashboard_notifier';
 import type { QuietTimeState } from '../../src/provider/quiet_time_notifier';
 import type { AudioView } from '../../src/provider/audio_notifier';
-import { homePath, quietTimePath, quietTimeReadPath, settingsPath } from '../../src/utils/router';
+import { lastTabUseCase } from '../../src/service/service_locator';
+import {
+  homePath,
+  openOn,
+  quietTimePath,
+  quietTimeReadPath,
+  settingsPath,
+} from '../../src/utils/router';
 
 const DAY = '2026-12-13';
 
@@ -130,8 +137,37 @@ describe('App', () => {
   });
 
   afterEach(() => {
-    // The next test starts at the Bible, wherever this one left the history.
+    // The next test starts at the Bible, wherever this one left the history, having shown no tab.
     window.history.replaceState(null, '', homePath);
+    localStorage.removeItem('lastTab');
+  });
+
+  const tabKept = (): string | null => localStorage.getItem('lastTab');
+
+  it('keeps the tab shown, to open on it next time, and never the settings', () => {
+    render(<App />);
+    expect(tabKept()).toBe('"/"');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quiet Time' }));
+    expect(tabKept()).toBe('"/quiet-time"');
+
+    // Gone to from a tab, and left for one: no place to open on.
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(tabKept()).toBe('"/quiet-time"');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bible' }));
+    expect(tabKept()).toBe('"/"');
+  });
+
+  it('opens on the Quiet Time where that was the tab shown last', () => {
+    localStorage.setItem('lastTab', '"/quiet-time"');
+    // As the app is started: the tab kept says where, before anything is shown.
+    openOn(lastTabUseCase().load());
+
+    render(<App />);
+
+    expect(window.location.pathname).toBe(quietTimePath);
+    expect(screen.getByRole('heading', { level: 1, name: 'Quiet Time' })).toBeTruthy();
   });
 
   it('opens on the Bible', () => {

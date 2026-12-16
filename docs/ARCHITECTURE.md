@@ -22,7 +22,7 @@ web/src/
 ├── repository/     abstract (*_repo.ts) + impl (*_impl.ts), feature-grouped
 ├── use_case/       bible, quiet_time, setting, audio, update — each *_use_case.ts, BaseUseCase
 ├── provider/       notifiers (*_notifier.ts), hooks, state_notifier.ts
-├── model/          bible.ts, bible_place.ts, bible_books.ts, bible_search.ts, quiet_time.ts, reading_record.ts, setting.ts, app_update.ts, result.ts, failures.ts
+├── model/          bible.ts, bible_place.ts, bible_books.ts, bible_search.ts, last_tab.ts, quiet_time.ts, reading_record.ts, setting.ts, app_update.ts, result.ts, failures.ts
 ├── pages/          screens (*_view.tsx) — read providers
 ├── widgets/        reusable UI
 ├── components/ui/  shadcn/ui primitives
@@ -108,7 +108,7 @@ State lives in a notifier class; React only displays it.
 
 1. **One component per page file**: `BibleView`, `QuietTimeDashboardView`, `QuietTimeView`, `SettingsView`.
 2. **A tab page's props are the ways to the other tabs** (`TabProps`: `onOpenBible`, `onOpenQuietTime`, `onOpenSettings`), which `app.tsx` gives it.
-3. **Routing is `utils/router.ts` and `app.tsx`.** The paths are `/` (the Bible), `/quiet-time` (the dashboard), `/quiet-time/<date>` (the reader of a day) and `/settings`. A path the app does not have shows the Bible. From the reader of a day, `성경에서 보기` goes to the Bible by `navigate`, so that Back returns to the passage.
+3. **Routing is `utils/router.ts` and `app.tsx`.** The paths are `/` (the Bible), `/quiet-time` (the dashboard), `/quiet-time/<date>` (the reader of a day) and `/settings`. A path the app does not have shows the Bible. From the reader of a day, `성경에서 보기` goes to the Bible by `navigate`, so that Back returns to the passage. The app opens on the tab shown last — the Bible or the Quiet Time, never the settings — kept under `lastTab` and said to the page by `openOn` in `main.tsx`, before the first frame; a page opened by its address is left where it is.
 
 ### The Tabs
 
@@ -131,6 +131,7 @@ The three tabs — Bible, Quiet Time, Settings — are the bar at the bottom of 
 | `AudioRepo` — `AudioImpl` | The native audio plugin |
 | `SystemBarsRepo` — `SystemBarsImpl` | The native system-bars plugin; where there is none, as in a browser, nothing is asked |
 | `ReadingRecordRepo` — `ReadingRecordImpl` | The days whose Quiet Time was read, under `readDays` in the page's storage |
+| `LastTabRepo` — `LastTabImpl` | The tab shown last, under `lastTab` in the page's storage: where the app opens |
 | `BiblePlaceRepo` — `BiblePlaceImpl` | Where the reader was in the Bible — a book by its key, a chapter, a verse — under `biblePlace` in the page's storage |
 | `UpdateRepo` — `UpdateImpl` | The installed version (`PackageInfo`), a download into the cache (`Downloader`), the installer of an APK (`ApkInstaller`), and the newest release on GitHub |
 

@@ -6,6 +6,7 @@ import { SystemBars } from '@gyo-community/system-bars';
 import { AudioImpl } from '../repository/audio/audio_impl';
 import { BibleImpl } from '../repository/bible/bible_impl';
 import { BiblePlaceImpl } from '../repository/bible_place/bible_place_impl';
+import { LastTabImpl } from '../repository/last_tab/last_tab_impl';
 import { QuietTimeImpl } from '../repository/quiet_time/quiet_time_impl';
 import { ReadingRecordImpl } from '../repository/reading_record/reading_record_impl';
 import { SettingImpl } from '../repository/setting/setting_impl';
@@ -14,6 +15,7 @@ import { UpdateImpl } from '../repository/update/update_impl';
 import { AudioUseCase } from '../use_case/audio_use_case';
 import { BibleUseCase } from '../use_case/bible_use_case';
 import { BiblePlaceUseCase } from '../use_case/bible_place_use_case';
+import { LastTabUseCase } from '../use_case/last_tab_use_case';
 import { QuietTimeUseCase } from '../use_case/quiet_time_use_case';
 import { ReadingRecordUseCase } from '../use_case/reading_record_use_case';
 import { SettingUseCase } from '../use_case/setting_use_case';
@@ -74,6 +76,14 @@ let biblePlace: BiblePlaceUseCase | undefined;
 export function biblePlaceUseCase(): BiblePlaceUseCase {
   biblePlace ??= new BiblePlaceUseCase(new BiblePlaceImpl(new BrowserLocalStorageService()));
   return biblePlace;
+}
+
+let lastTab: LastTabUseCase | undefined;
+
+/** The one tab the app opens on, made before the app's first frame. */
+export function lastTabUseCase(): LastTabUseCase {
+  lastTab ??= new LastTabUseCase(new LastTabImpl(new BrowserLocalStorageService()));
+  return lastTab;
 }
 
 let settings: SettingUseCase | undefined;
