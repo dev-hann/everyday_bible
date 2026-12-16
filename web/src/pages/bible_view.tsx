@@ -163,6 +163,22 @@ export function BibleView(tabs: TabProps) {
             ))}
           </div>
         )}
+        {ready && after !== null && (
+          <div className="pt-8">
+            {/* Where the chapter ends, the next is one tap away: the bar's arrow is far above by then. */}
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 w-full"
+              onClick={() => {
+                if (after !== null) show(after);
+              }}
+            >
+              <ChevronRight aria-hidden="true" />
+              다음 장: {bible.books[after.bookIndex]?.name} {after.chapterNumber}장
+            </Button>
+          </div>
+        )}
       </main>
       {ready && (
         <ChapterSheet

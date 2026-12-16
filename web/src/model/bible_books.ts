@@ -83,6 +83,16 @@ export function bookIsFound(book: BibleBook, text: string): boolean {
   );
 }
 
+/** Whether `text` is the name of `book`, or another name of it, whole: a query so is a book looked for, and nothing to look for in the verses. Letter case is nothing. */
+export function bookIsNamed(book: BibleBook, text: string): boolean {
+  const said = text.trim().toLowerCase();
+  return (
+    said !== '' &&
+    (book.name.toLowerCase() === said ||
+      (ALSO_CALLED[book.index] ?? []).some((name) => name.toLowerCase() === said))
+  );
+}
+
 /** The books found by `text`, in the order of the Bible, each with where it is among `books`. */
 export function findBooks(
   books: readonly BibleBook[],

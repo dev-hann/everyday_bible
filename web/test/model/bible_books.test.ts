@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseBible } from '../../src/model/bible';
-import { ALSO_CALLED, bookIsFound, bookOfPassage, findBooks } from '../../src/model/bible_books';
+import {
+  ALSO_CALLED,
+  bookIsFound,
+  bookIsNamed,
+  bookOfPassage,
+  findBooks,
+} from '../../src/model/bible_books';
 
 const books = () =>
   parseBible({
@@ -78,5 +84,21 @@ describe('bookOfPassage', () => {
     expect(bookOfPassage(books(), '어떤 책(Some Book)', 4, 2)).toBeNull();
     expect(bookOfPassage(books(), '어떤 책(Some Book)', null, 1)).toBeNull();
     expect(bookOfPassage(books(), '어떤 책(Some Book)', 99, 1)).toBeNull();
+  });
+});
+
+describe('bookIsNamed', () => {
+  it('is so for a name whole, the book’s own or another, in any letter case', () => {
+    expect(bookIsNamed(books()[0]!, '아가')).toBe(true);
+    // The Bible names it 아가; its readers say 아가서.
+    expect(bookIsNamed(books()[0]!, '아가서')).toBe(true);
+    expect(bookIsNamed(books()[1]!, '고전')).toBe(true);
+    expect(bookIsNamed(books()[3]!, ' JOHN ')).toBe(true);
+  });
+
+  it('is not so for a part of a name, for another book’s name, or for nothing said', () => {
+    expect(bookIsNamed(books()[1]!, '고린도')).toBe(false);
+    expect(bookIsNamed(books()[2]!, '고전')).toBe(false);
+    expect(bookIsNamed(books()[0]!, '   ')).toBe(false);
   });
 });
